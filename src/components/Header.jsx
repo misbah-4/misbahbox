@@ -7,7 +7,7 @@ import { openTalk } from './TalkDialog.jsx'
 const link = 'leading-[1.4] transition-opacity duration-200 hover:opacity-60'
 const reveal = 'block transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
 const menuRow = 'block overflow-hidden text-[40px] leading-[1.25] tracking-[-0.02em]'
-const footerCell = 'flex h-[72px] items-center justify-center text-[16px]'
+const footerCell = 'flex h-18 items-center justify-center text-[16px]'
 const MENU_LINK_STAGGER = 40
 const MENU_LINK_DELAY = 80
 const MENU_BREAKPOINT = '(min-width: 768px)'
@@ -39,8 +39,8 @@ function MenuIcon({ open }) {
 
   return (
     <>
-      <span className={`${line} ${open ? 'rotate-45' : '-translate-y-[3px]'}`} />
-      <span className={`${line} ${open ? '-rotate-45' : 'translate-y-[3px]'}`} />
+      <span className={`${line} ${open ? 'rotate-45' : '-translate-y-0.75'}`} />
+      <span className={`${line} ${open ? '-rotate-45' : 'translate-y-0.75'}`} />
     </>
   )
 }
@@ -127,7 +127,7 @@ function Header() {
 
   return (
     <>
-    <header ref={headerRef} style={{ '--header-bg': open ? 'transparent' : behind.color }} className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-(--header-bg) px-[max(var(--spacing-page),calc((100%-1512px)/2+var(--spacing-page)))] text-[14px] tracking-[-0.006em] transition-[translate,color,background-color] duration-300 ease-out md:h-[78px] focus-within:translate-y-0 motion-reduce:transition-none sm:text-nav [&>*]:pointer-events-auto ${scrolledAway && !open ? '-translate-y-full' : 'translate-y-0'} ${open || behind.dark ? 'text-white' : 'text-black'}`}>
+    <header ref={headerRef} style={{ '--header-bg': open ? 'transparent' : behind.color }} className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-(--header-bg) px-[max(var(--spacing-page),calc((100%-1512px)/2+var(--spacing-page)))] text-[14px] tracking-[-0.006em] transition-[translate,color,background-color] duration-300 ease-out md:h-19.5 focus-within:translate-y-0 motion-reduce:transition-none sm:text-nav [&>*]:pointer-events-auto ${scrolledAway && !open ? '-translate-y-full' : 'translate-y-0'} ${open || behind.dark ? 'text-white' : 'text-black'}`}>
       <Link to="/" onClick={() => setMenu(false)} className={`${link} relative z-10 font-bold uppercase before:absolute before:-inset-x-2 before:-inset-y-3`}>{site.brand}</Link>
 
       <nav aria-label="Primary" className="hidden items-center gap-8 md:flex lg:gap-12">

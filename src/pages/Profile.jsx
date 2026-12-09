@@ -46,7 +46,7 @@ function Hero() {
   )
 
   return (
-    <section ref={scope} className="relative mx-auto flex min-h-svh max-w-[1512px] flex-col items-center justify-center px-page pb-12 pt-[78px] lg:block lg:h-[594px] lg:min-h-0 lg:pb-0 lg:pt-[175px]">
+    <section ref={scope} className="relative mx-auto flex min-h-svh max-w-[1512px] flex-col items-center justify-center px-page pb-12 pt-19.5 lg:block lg:h-148.5 lg:min-h-0 lg:pb-0 lg:pt-43.75">
       <div data-key className="relative mx-auto size-[min(64vw,274px)] will-change-transform lg:size-[clamp(180px,18.1vw,274px)] lg:translate-x-0.5">
         <div data-key-press className="relative size-full origin-bottom">
           <img src={KEY_SRC} alt="Keyboard key" width="277" height="278" className="block size-full" />
@@ -68,7 +68,7 @@ function Hero() {
           />
         </div>
       </div>
-      <div className="mt-8 flex justify-center lg:absolute lg:inset-x-0 lg:top-[508px] lg:mt-0">
+      <div className="mt-8 flex justify-center lg:absolute lg:inset-x-0 lg:top-127 lg:mt-0">
         <ArrowLink href="https://studione.world">(Building Studione )</ArrowLink>
       </div>
     </section>
@@ -191,16 +191,16 @@ function Intro() {
 
   return (
     <section ref={scope} className="@container relative z-10 overflow-hidden bg-night text-white">
-      <div data-intro-content className="relative mx-auto flex max-w-[1512px] flex-col items-center gap-8 px-page py-20 [--u:min(100cqw/1512,1px)] md:block md:h-[calc(var(--u)*760)] md:p-0">
+      <div data-intro-content className="relative mx-auto flex max-w-[1512px] flex-col items-center gap-8 px-page py-20 [--u:min(100cqw/1512,0.8px)] md:block md:h-[calc(var(--u)*760)] md:p-0">
         <h1 className="text-h1 font-medium leading-[1.28] tracking-[0.16px] md:absolute md:left-[calc(var(--u)*256)] md:top-[calc(var(--u)*302)] md:whitespace-nowrap md:text-[calc(var(--u)*48)]">
           Hi, I’m <em className="font-normal">Misbah</em>
         </h1>
-        <div data-intro-card role="img" aria-label="Portfolio page preview" className="relative h-[259px] w-[220px] overflow-hidden rounded-[2.5px] md:absolute md:left-[calc(var(--u)*600)] md:top-[calc(var(--u)*176)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]">
+        <div data-intro-card role="img" aria-label="Portfolio page preview" className="relative h-64.75 w-55 overflow-hidden rounded-[2.5px] md:absolute md:left-[calc(var(--u)*600)] md:top-[calc(var(--u)*176)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]">
           {INTRO_IMAGES.map((src, index) => (
             <img key={src} src={src} alt="" className={`absolute inset-0 size-full object-cover ${index === INTRO_IMAGES.length - 1 ? '' : 'invisible'}`} />
           ))}
         </div>
-        <p className="max-w-[320px] text-center text-lead leading-[1.3] md:max-w-[386px] md:leading-[1.2] tracking-[0.01em] text-[#f5f5f5] md:absolute md:left-[calc(var(--u)*959)] md:top-[calc(var(--u)*289)] md:w-[calc(var(--u)*386)] md:max-w-none md:text-left md:text-[calc(var(--u)*28)]">
+        <p className="max-w-80 text-center text-lead leading-[1.3] md:max-w-96.5 md:leading-[1.2] tracking-[0.01em] text-[#f5f5f5] md:absolute md:left-[calc(var(--u)*959)] md:top-[calc(var(--u)*289)] md:w-[calc(var(--u)*386)] md:max-w-none md:text-left md:text-[calc(var(--u)*28)]">
           I’m a product designer and developer. I turn early ideas into products people find easy to use.
         </p>
       </div>
@@ -409,10 +409,10 @@ function Focus() {
     <section ref={section} className={`relative z-20 flex justify-center overflow-x-clip px-page text-white ${reduced ? 'py-24' : 'h-[320svh]'} md:h-auto md:pb-[clamp(120px,22vw,334px)] md:pt-[clamp(80px,16.67vw,252px)]`}>
       <div data-focus-frame className="absolute inset-x-0 bottom-0 top-0 bg-night" />
       {reduced ? (
-        <h2 className="relative w-full max-w-[777px] text-center text-display font-medium leading-[1.28] tracking-[-0.006em]">{FOCUS_SENTENCE}</h2>
+        <h2 className="relative w-full max-w-194.25 text-center text-display font-medium leading-[1.28] tracking-[-0.006em]">{FOCUS_SENTENCE}</h2>
       ) : (
         <div className="sticky top-0 flex h-svh w-full items-center justify-center md:static md:h-auto md:items-start">
-        <h2 aria-label={FOCUS_SENTENCE} className="relative h-[1.28em] w-full max-w-[777px] text-[28px] font-medium md:text-display leading-[1.28] tracking-[-0.006em] will-change-transform">
+        <h2 aria-label={FOCUS_SENTENCE} className="relative h-[1.28em] w-full max-w-194.25 text-[28px] font-medium md:text-display leading-[1.28] tracking-[-0.006em] will-change-transform">
           <span data-focus-track aria-hidden="true" className="absolute left-1/2 top-0 flex w-max whitespace-pre will-change-transform">
             {FOCUS_LETTERS.map(({ char, italic, first }, index) => (
               <span key={index} data-focus-letter className={`inline-block text-center ${italic ? 'italic' : ''}`} style={{ opacity: first ? 1 : 0 }}>
@@ -472,7 +472,7 @@ function Philosophy() {
   // On phones Philosophy rises over the pinned Focus line. It overlaps Focus by a full screen; Collaboration
   // and Community follow it above Focus too, so the line stays pinned until they have covered the whole screen.
   return (
-    <section ref={scope} className="flex flex-col items-center px-4 py-[104px] max-md:relative max-md:z-30 max-md:bg-page max-md:motion-safe:-mt-[100svh] md:px-page md:py-24 lg:h-[633px] lg:py-0 lg:pt-[201px]">
+    <section ref={scope} className="flex flex-col items-center px-4 py-26 max-md:relative max-md:z-30 max-md:bg-page max-md:motion-safe:-mt-[100svh] md:px-page md:py-24 lg:h-158.25 lg:py-0 lg:pt-50.25">
       <p data-reveal data-philosophy className="w-full max-w-[15.48em] text-center text-[20px] md:text-h1 md:-translate-x-[8.5px] leading-[1.53] tracking-normal text-black">
         Everything I make starts with{' '}
         <br className="max-sm:hidden" />
@@ -486,14 +486,14 @@ function Philosophy() {
         <br className="max-sm:hidden" />
         only see what matters.
       </p>
-      <p data-reveal className="mt-8 text-base-lg leading-6 text-muted md:mt-[72px]">(Design Philosophy)</p>
+      <p data-reveal className="mt-8 text-base-lg leading-6 text-muted md:mt-18">(Design Philosophy)</p>
     </section>
   )
 }
 
 function LogoBox({ box, children }) {
   return (
-    <div className="flex h-[72px] items-center justify-center lg:h-[100px] lg:w-[var(--box)]" style={{ '--box': `${box}px` }}>
+    <div className="flex h-18 items-center justify-center lg:h-25 lg:w-[var(--box)]" style={{ '--box': `${box}px` }}>
       {children}
     </div>
   )
@@ -502,7 +502,7 @@ function LogoBox({ box, children }) {
 // Every logo keeps its file proportions and scales by the same amount, so they read as one set.
 function LogoRow({ logos }) {
   return (
-    <div className="mx-auto flex max-w-[1206px] flex-wrap items-center justify-center gap-x-8 opacity-60 lg:flex-nowrap lg:gap-x-10">
+    <div className="mx-auto flex max-w-301.5 flex-wrap items-center justify-center gap-x-8 opacity-60 lg:flex-nowrap lg:gap-x-10">
       {logos.map(({ src, alt, height, box }) => (
         <LogoBox key={alt} box={box}>
           <img src={src} alt={alt} style={{ '--logo-h': `${height}px` }} className="h-[calc(var(--logo-h)*0.7)] w-auto max-w-none lg:h-(--logo-h)" />
@@ -514,16 +514,16 @@ function LogoRow({ logos }) {
 
 function Collaboration() {
   return (
-    <section className="bg-void px-page py-20 text-white max-md:relative max-md:z-30 lg:h-[554px] lg:py-0 lg:pt-[104px]">
+    <section className="bg-void px-page py-20 text-white max-md:relative max-md:z-30 lg:h-138.5 lg:py-0 lg:pt-26">
       <div data-reveal className="flex justify-center">
         {[1, 2, 3, 4].map((n) => (
-          <img loading="lazy" decoding="async" key={n} src={`${P}/avatar-${n}.webp`} alt="" width="59" height="59" className="-ml-1.5 size-11 first:ml-0 md:-ml-2 md:size-[58.69px]" />
+          <img loading="lazy" decoding="async" key={n} src={`${P}/avatar-${n}.webp`} alt="" width="59" height="59" className="-ml-1.5 size-11 first:ml-0 md:-ml-2 md:size-14.75" />
         ))}
       </div>
-      <p data-reveal className="mx-auto mt-[35px] max-w-[413px] text-center text-body-lg tracking-[-0.01em]">
+      <p data-reveal className="mx-auto mt-8.75 max-w-103.25 text-center text-body-lg tracking-[-0.01em]">
         Teams I’ve worked with
       </p>
-      <div data-reveal className="mt-10 lg:mt-[96px]">
+      <div data-reveal className="mt-10 lg:mt-24">
         <LogoRow logos={partnerLogos} />
       </div>
     </section>
@@ -532,21 +532,21 @@ function Collaboration() {
 
 function Community() {
   return (
-    <section className="overflow-hidden bg-void px-page pb-20 pt-16 text-white max-md:relative max-md:z-30 lg:pb-[209px] lg:pt-[104px]">
-      <h2 data-reveal className="mx-auto max-w-[413px] text-center text-base leading-[1.2] md:text-h2">
+    <section className="overflow-hidden bg-void px-page pb-20 pt-16 text-white max-md:relative max-md:z-30 lg:pb-52.25 lg:pt-26">
+      <h2 data-reveal className="mx-auto max-w-103.25 text-center text-base leading-[1.2] md:text-h2">
         Communities I’ve built with
       </h2>
-      <div data-reveal className="mt-16 lg:mt-[120px]">
+      <div data-reveal className="mt-16 lg:mt-30">
         <LogoRow logos={[...communityLogos, { src: `${P}/logo-updates.svg`, alt: 'Updates', height: 100, box: 217 }]} />
       </div>
-      <div data-reveal className="mx-auto mt-16 max-w-[927px] lg:mt-[149px]">
+      <div data-reveal className="mx-auto mt-16 max-w-231.75 lg:mt-37.25">
         <div className="no-scrollbar -mx-page overflow-x-auto px-page md:mx-0 md:overflow-visible md:px-0">
-        <div className="w-[640px] md:w-auto">
+        <div className="w-160 md:w-auto">
         <ScaledStage width={927} height={398}>
           {eventCards.map(({ left, top, w, h, rotate, bg, src, label }) => (
             <div key={left} className="absolute flex items-center justify-center" style={{ left, top, width: w, height: h }}>
-              <div className="relative h-[291.94px] w-[232.99px] overflow-hidden rounded transition-transform duration-300 ease-out hover:-translate-y-2" style={{ backgroundColor: bg, rotate: `${rotate}deg` }}>
-                {src && <MeshImage src={src} alt="Community event" className="absolute left-1/2 top-2 h-[242px] w-[216px] -translate-x-1/2 rounded" />}
+              <div className="relative h-[292px] w-[233px] overflow-hidden rounded transition-transform duration-300 ease-out hover:-translate-y-2" style={{ backgroundColor: bg, rotate: `${rotate}deg` }}>
+                {src && <MeshImage src={src} alt="Community event" className="absolute left-1/2 top-[8px] h-[242px] w-[216px] -translate-x-1/2 rounded" />}
                 {/* The exported lettering already carries its full tilt on the page, so it undoes the card's rotation. */}
                 {label && (
                   <img src={label.src} alt={label.alt} width={label.width} height={label.height} className="absolute left-[calc(50%+3.16px)] top-[calc(50%+2.98px)] -translate-x-1/2 -translate-y-1/2" style={{ rotate: `${-rotate}deg` }} />
@@ -867,9 +867,9 @@ function Hobbies() {
   )
 
   return (
-    <section ref={scope} className="relative flex flex-col items-center px-page py-28 lg:pb-[132px] lg:pt-[244px]">
+    <section ref={scope} className="relative flex flex-col items-center px-page py-28 lg:pb-33 lg:pt-61">
       {/* Figma: 48px Regular, 1.4 leading, 0.96px tracking, a 771px box; stickers are placed in em so they scale with the line. */}
-      <div className="relative text-h3 md:text-[clamp(1.625rem,4.67vw,3rem)]">
+      <div className="relative text-h3 md:text-[clamp(1.625rem,2.64vw,2.375rem)]">
       <p data-hobby-words className="w-[16.0625em] max-w-full text-center leading-[1.4] tracking-[0.02em] [--ball-1:-0.0313em] [--ball-2:0.7656em]">
         <span className="sr-only">{HOBBY_SENTENCE}</span>
         {HOBBY_LINES.map(({ text: line, tone }, lineIndex) => {
@@ -893,7 +893,7 @@ function Hobbies() {
           </div>
         ))}
       </div>
-      <p data-reveal className="mt-8 text-base-lg leading-6 tracking-[0.02em] text-muted lg:mt-[89.6px]">(Beyond Design)</p>
+      <p data-reveal className="mt-8 text-base-lg leading-6 tracking-[0.02em] text-muted lg:mt-22.5">(Beyond Design)</p>
       {/* Pieces fall in a screen-sized layer, so only the screen's edge can cut them off. */}
       <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
         {PIECE_POOL.map(({ Art, width, height, limit }, index) => (

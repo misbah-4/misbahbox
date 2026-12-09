@@ -13,7 +13,7 @@ function Section({ heading, body, image, first }) {
       {image && (
         <div
           data-reveal
-          className={`mx-auto aspect-[756/405] w-full max-w-[756px] ${image.tight ? 'mt-12' : 'mt-16 lg:mt-24'}`}
+          className={`mx-auto aspect-[756/405] w-full max-w-189 ${image.tight ? 'mt-12' : 'mt-16 lg:mt-24'}`}
           style={{ backgroundColor: image.bg }}
         >
           {image.src ? (
@@ -37,11 +37,11 @@ function Project() {
   if (!project) return <Navigate to="/work" replace />
 
   return (
-    <article className="mx-auto max-w-[1512px] px-page pt-[110px] lg:pt-[170px]">
-      <div className="mx-auto flex h-[202px] w-[174px] items-center justify-center">
-        <img src={project.hero} alt="" className="h-[178.33px] w-[142.44px] -rotate-169" />
+    <article className="mx-auto max-w-[1512px] px-page pt-27.5 lg:pt-42.5">
+      <div className="mx-auto flex h-50.5 w-43.5 items-center justify-center">
+        <img src={project.hero} alt="" className="h-44.5 w-35.5 -rotate-169" />
       </div>
-      <div className="mx-auto mt-12 w-full lg:mt-[102px] max-w-measure">
+      <div className="mx-auto mt-12 w-full lg:mt-25.5 max-w-measure">
         <h1 data-reveal className="text-h1 font-medium leading-[1.2] tracking-[-0.01em] text-black">{project.title}</h1>
       </div>
       <div className="mt-12">
@@ -49,7 +49,7 @@ function Project() {
           <Section key={`${index}-${section.heading ?? ''}`} first={index === 0} {...section} />
         ))}
       </div>
-      <div className="h-20 lg:h-[207px]" />
+      <div className="h-20 lg:h-51.75" />
     </article>
   )
 }

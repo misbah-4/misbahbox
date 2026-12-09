@@ -25,20 +25,28 @@
   --color-night: #131313;
   --color-void: #0a0a0a;
 
-  /* Type: Figma size at 1512, scaling down fluidly */
-  --text-display: clamp(2.5rem, 4.233vw, 4rem);
-  --text-title: clamp(2rem, 3.704vw, 3.5rem);
-  --text-h1: clamp(2rem, 3.175vw, 3rem);
-  --text-h2: clamp(1.75rem, 2.646vw, 2.5rem);
-  --text-h3: clamp(1.5rem, 2.117vw, 2rem);
-  --text-lead: clamp(1.25rem, 1.852vw, 1.75rem);
-  --text-body-lg: clamp(1.125rem, 1.587vw, 1.5rem);
-  --text-base-lg: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
-  --text-nav: 1rem;
+  /* Type: a denser scale than the 1512 Figma file (about 0.75x for headings, 0.8x for reading text),
+     after caverzasio.ch. Values are reached around 1440. */
+  --text-display: clamp(2rem, 3.175vw, 3rem);
+  --text-title: clamp(1.75rem, 2.778vw, 2.625rem);
+  --text-h1: clamp(1.625rem, 2.381vw, 2.25rem);
+  --text-h2: clamp(1.5rem, 1.984vw, 1.875rem);
+  --text-h3: clamp(1.25rem, 1.587vw, 1.5rem);
+  --text-lead: clamp(1.125rem, 1.389vw, 1.3125rem);
+  --text-body-lg: clamp(1rem, 1.25vw, 1.125rem);
+  --text-base-lg: clamp(0.9375rem, 0.85rem + 0.25vw, 1rem);
+  --text-ui: 0.9375rem;
+  --text-nav: 0.875rem;
 
   /* Case study reading column and page gutter */
-  --spacing-measure: 40rem;
-  --spacing-page: clamp(1rem, 3.175vw, 3rem);
+  --spacing-measure: 36rem;
+  --spacing-page: clamp(1rem, 2.5vw, 2rem);
+}
+
+/* Layout density: from tablet up, every spacing step (and every width or gap on the spacing scale)
+   is 0.8x the Figma file. Phones keep the default 4px step. */
+@media (min-width: 768px) {
+  :root { --spacing: 0.2rem; }
 }
 
 html { background: var(--color-page); }
