@@ -6,3 +6,4 @@
 - Stay in px on purpose: page cap `max-w-[1512px]`, Selected Works card width (541px, keeps the peeking row), contents of `ScaledStage` compositions (home hero, Profile event cards).
 - Phones (under 768px) keep their own sizes: 16 reading, 20 leads, 24 and 28 statements.
 - Open questions: closing "Let's make it worth it" / email at 40px; Profile intro statement at 22.4px (part of the intro composition).
+- Atelier: left as is, a full-height gallery that scales with the window height (designer, 2026-12-09).
