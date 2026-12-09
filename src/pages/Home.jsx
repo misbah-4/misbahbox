@@ -188,14 +188,14 @@ function Intro() {
   return (
     <section className="mx-auto mt-16 flex max-w-[1512px] flex-col gap-10 px-page lg:flex-row lg:items-start lg:justify-between">
       <div data-reveal className="flex w-full max-w-161 flex-col items-start gap-8.5">
-        <h1 className="text-h1 font-medium leading-[1.2] tracking-[0.01em] text-black">
+        <h1 className="text-h1 font-medium leading-[1.2] tracking-[0.01em] text-fg">
           I’m a Product Designer / <span className="text-soft">Engineer.</span>
         </h1>
         {/* Colours from the "+20%" pill in the wallet reference; the green is a shade darker to pass 4.5:1 contrast. */}
-        <p className="rounded-3xl bg-[#dcf9e4] px-4 py-2 text-[16px] leading-[1.4] md:text-ui tracking-[0.02em] text-[#317845]">Open to work</p>
+        <p className="rounded-3xl bg-[#dcf9e4] px-4 py-2 text-[16px] leading-[1.4] md:text-ui tracking-[0.02em] text-[#317845] dark:bg-[#173a24] dark:text-[#8ee3a8]">Open to work</p>
       </div>
       <div data-reveal className="flex w-full max-w-132.75 flex-col items-start gap-8 lg:gap-12">
-        <p className="text-body-lg leading-[1.4] tracking-[0.02em] text-black lg:h-23">
+        <p className="text-body-lg leading-[1.4] tracking-[0.02em] text-fg lg:h-23">
           I design and build <u className="decoration-from-font">web</u> and{' '}
           <u className="decoration-from-font">mobile products</u> for startups, across commerce, AI, fashion and productivity tools.
         </p>
@@ -310,7 +310,7 @@ function SelectedWorks() {
 
   return (
     <section className="mt-20 overflow-x-clip lg:mt-35.5">
-      <h2 data-reveal className="mx-auto max-w-[1512px] px-page text-h3 leading-[1.4] text-black">Selected Works</h2>
+      <h2 data-reveal className="mx-auto max-w-[1512px] px-page text-h3 leading-[1.4] text-fg">Selected Works</h2>
       <div data-reveal className="no-scrollbar mt-6 overflow-x-auto pointer-fine:overflow-visible lg:mt-10">
         <div ref={track} onClickCapture={blockClickAfterDrag} className="flex w-max select-none gap-2 [&_img]:[-webkit-user-drag:none]">
           {selectedWorks.map((work) => <WorkCard key={work.name} {...work} />)}
@@ -325,20 +325,20 @@ function SideProjects() {
     <section className="mx-auto mt-20 max-w-[1512px] px-page lg:mt-24.25">
       <div className="flex max-w-334.75 flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
         <div data-reveal className="flex items-center gap-2">
-          <h2 className="whitespace-nowrap text-body-lg leading-[1.4] text-black">Cool stuff I’ve done</h2>
-          <img src="/images/icons/arrow-large.svg" alt="" width="24" height="24" className="-scale-y-100" />
+          <h2 className="whitespace-nowrap text-body-lg leading-[1.4] text-fg">Cool stuff I’ve done</h2>
+          <img src="/images/icons/arrow-large.svg" alt="" width="24" height="24" className="-scale-y-100 dark:invert" />
         </div>
         <ul data-reveal className="w-full max-w-155.75">
           {sideProjects.map(({ label, href }, index) => (
             <li
               key={label}
-              className={`text-body-lg leading-[1.4] transition-colors duration-200 hover:text-black ${index === 0 ? 'text-black' : 'text-muted'}`}
+              className={`text-body-lg leading-[1.4] transition-colors duration-200 hover:text-fg ${index === 0 ? 'text-fg' : 'text-muted'}`}
             >
-              {index > 0 && <img src="/images/icons/divider.svg" alt="" className="my-3.25 block h-px w-full" />}
+              {index > 0 && <img src="/images/icons/divider.svg" alt="" className="my-3.25 block h-px w-full dark:opacity-15" />}
               {href ? (
                 <a href={href} target="_blank" rel="noreferrer" className="group relative inline-flex items-center gap-1 before:absolute before:inset-x-0 before:-inset-y-2.5">
                   {label}
-                  <img src="/images/icons/arrow-up-right.svg" alt="" width="16" height="16" className="shrink-0 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  <img src="/images/icons/arrow-up-right.svg" alt="" width="16" height="16" className="shrink-0 transition-transform duration-200 ease-out dark:invert group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               ) : label}
             </li>
@@ -364,8 +364,8 @@ function BrandLogo({ brand, logo, width, height = 22, box, onSelect }) {
       style={{ width: box }}
     >
       {logo
-        ? <img src={logo} alt="" width={width} height={height} style={{ '--logo-h': `${height}px` }} className="max-sm:h-[calc(var(--logo-h)*0.7)] max-sm:w-auto" />
-        : <span className="font-bold uppercase tracking-[0.04em] text-black/20">{brand}</span>}
+        ? <img src={logo} alt="" width={width} height={height} style={{ '--logo-h': `${height}px` }} className="max-sm:h-[calc(var(--logo-h)*0.7)] max-sm:w-auto dark:opacity-20" />
+        : <span className="font-bold uppercase tracking-[0.04em] text-fg/20">{brand}</span>}
     </button>
   )
 }
@@ -437,7 +437,7 @@ function Testimonials() {
 
   return (
     <section ref={scope} className="mx-auto mt-20 max-w-[1512px] px-page lg:mt-27.5">
-      <div data-reveal className="flex items-start justify-between gap-6 text-body-lg leading-[1.4] text-black">
+      <div data-reveal className="flex items-start justify-between gap-6 text-body-lg leading-[1.4] text-fg">
         <h2 className="max-w-55.75">Honest impressions from the founders</h2>
         <p className="max-w-42.5 text-right">What it’s like to work with me.</p>
       </div>
@@ -446,8 +446,8 @@ function Testimonials() {
           {left && <BrandLogo {...left} onSelect={() => show(left.index)} />}
         </div>
         <figure aria-live="polite" className="order-1 flex min-h-68 w-full max-w-142.75 flex-col items-center justify-center gap-12 py-10 lg:order-2 lg:h-82 lg:py-0">
-          <blockquote data-swap className="max-w-109.5 text-center text-base-lg text-black">{current.quote}</blockquote>
-          <figcaption data-swap className="flex items-center gap-3 text-base-lg text-black">
+          <blockquote data-swap className="max-w-109.5 text-center text-base-lg text-fg">{current.quote}</blockquote>
+          <figcaption data-swap className="flex items-center gap-3 text-base-lg text-fg">
             {current.avatar && <img loading="lazy" decoding="async" src={current.avatar} alt="" width="40" height="40" />}
             {current.name} - {current.brand}
           </figcaption>

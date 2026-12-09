@@ -18,7 +18,7 @@ function Work() {
         </div>
       </div>
       <div data-reveal className="mt-10 flex items-end justify-between gap-4 lg:mt-13">
-        <h1 className="text-h1 font-medium leading-[1.2] tracking-[-0.01em] text-black">Works</h1>
+        <h1 className="text-h1 font-medium leading-[1.2] tracking-[-0.01em] text-fg">Works</h1>
         <p className="text-base-lg leading-6 text-muted">(Case Studies)</p>
       </div>
       <div className="mt-8 grid grid-cols-1 gap-x-4 gap-y-12 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-y-16">

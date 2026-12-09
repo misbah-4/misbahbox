@@ -13,6 +13,7 @@
   --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-script: "Momo Signature", cursive;
 
+  --color-fg: #000000;
   --color-page: #fafafa;
   --color-page-warm: #fbfbf8;
   --color-ink: #131313;
@@ -48,6 +49,26 @@
 @media (min-width: 768px) {
   :root { --spacing: 0.2rem; }
 }
+
+/* Dark mode follows a `dark` class on <html>, set from the visitor's choice or their system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Same monochrome palette, flipped. Night and void stay dark: they are the Profile's dark sections. */
+.dark {
+  color-scheme: dark;
+  --color-fg: #f5f5f5;
+  --color-page: #121212;
+  --color-page-warm: #121212;
+  --color-ink: #ededed;
+  --color-copy: #e5e5e5;
+  --color-muted: #a3a3a3;
+  --color-soft: #8f8f8f;
+  --color-faint: #7a7a7a;
+  --color-stone: #1d1c1a;
+}
+
+/* Theme switches are instant, like the reference: no colour fades while the class changes. */
+.theme-switching, .theme-switching * { transition: none !important; }
 
 html { background: var(--color-page); }
 body {

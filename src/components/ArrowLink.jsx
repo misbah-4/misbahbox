@@ -6,7 +6,7 @@ const arrow = (
     alt=""
     width="16"
     height="16"
-    className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+    className="transition-transform duration-200 ease-out dark:invert group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
   />
 )
 

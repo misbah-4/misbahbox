@@ -42,7 +42,7 @@ function Project() {
         <img src={project.hero} alt="" className="h-44.5 w-35.5 -rotate-169" />
       </div>
       <div className="mx-auto mt-12 w-full lg:mt-25.5 max-w-measure">
-        <h1 data-reveal className="text-h1 font-medium leading-[1.2] tracking-[-0.01em] text-black">{project.title}</h1>
+        <h1 data-reveal className="text-h1 font-medium leading-[1.2] tracking-[-0.01em] text-fg">{project.title}</h1>
       </div>
       <div className="mt-12">
         {project.sections.map((section, index) => (

@@ -11,6 +11,14 @@
     <link rel="preload" href="/fonts/Neue%20Montreal/NeueMontreal-Regular.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/Neue%20Montreal/NeueMontreal-Medium.otf" as="font" type="font/otf" crossorigin />
     <title>Misbahbox</title>
+    <!-- Set the theme before the first paint so a dark visit never flashes light. -->
+    <script>
+      try {
+        var saved = localStorage.getItem('theme')
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        if (dark) { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark' }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

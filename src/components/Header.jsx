@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { nav, site } from '../data/site.js'
 import { setScrollLocked } from '../lib/motion.js'
 import { openTalk } from './TalkDialog.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 const link = 'leading-[1.4] transition-opacity duration-200 hover:opacity-60'
 const reveal = 'block transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
@@ -16,7 +17,9 @@ const ALWAYS_VISIBLE_ZONE = 80
 const HEADER_CENTRE_Y = 32
 const DARK_BELOW = 128
 
-const PAGE_BACKGROUND = { color: 'rgb(250, 250, 250)', dark: false }
+const LIGHT_PAGE = { color: 'rgb(250, 250, 250)', dark: false }
+const DARK_PAGE = { color: 'rgb(18, 18, 18)', dark: true }
+const pageBackground = () => (document.documentElement.classList.contains('dark') ? DARK_PAGE : LIGHT_PAGE)
 
 // Finds the first solid background behind the header, ignoring pictures.
 function backgroundBehindHeader(header) {
@@ -31,7 +34,7 @@ function backgroundBehindHeader(header) {
     return { color: `rgb(${red}, ${green}, ${blue})`, dark: 0.299 * red + 0.587 * green + 0.114 * blue < DARK_BELOW }
   }
 
-  return PAGE_BACKGROUND
+  return pageBackground()
 }
 
 function MenuIcon({ open }) {
@@ -48,7 +51,7 @@ function MenuIcon({ open }) {
 function Header() {
   const [open, setOpen] = useState(false)
   const [scrolledAway, setScrolledAway] = useState(false)
-  const [behind, setBehind] = useState(PAGE_BACKGROUND)
+  const [behind, setBehind] = useState(pageBackground)
   const headerRef = useRef(null)
 
   // Slides away while scrolling down and returns as soon as the visitor scrolls up.
@@ -79,9 +82,11 @@ function Header() {
     queueBackgroundCheck()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', queueBackgroundCheck)
+    window.addEventListener('themechange', queueBackgroundCheck)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', queueBackgroundCheck)
+      window.removeEventListener('themechange', queueBackgroundCheck)
     }
   }, [])
 
@@ -130,23 +135,29 @@ function Header() {
     <header ref={headerRef} style={{ '--header-bg': open ? 'transparent' : behind.color }} className={`pointer-events-none fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between bg-(--header-bg) px-[max(var(--spacing-page),calc((100%-1512px)/2+var(--spacing-page)))] text-[14px] tracking-[-0.006em] transition-[translate,color,background-color] duration-300 ease-out md:h-19.5 focus-within:translate-y-0 motion-reduce:transition-none sm:text-nav [&>*]:pointer-events-auto ${scrolledAway && !open ? '-translate-y-full' : 'translate-y-0'} ${open || behind.dark ? 'text-white' : 'text-black'}`}>
       <Link to="/" onClick={() => setMenu(false)} className={`${link} relative z-10 font-bold uppercase before:absolute before:-inset-x-2 before:-inset-y-3`}>{site.brand}</Link>
 
-      <nav aria-label="Primary" className="hidden items-center gap-8 md:flex lg:gap-12">
-        {nav.map((item) => (
-          <NavLink key={item.to} to={item.to} className={link}>{item.label}</NavLink>
-        ))}
-        <a href={site.mailto} onClick={goToContact} className={link}>Let’s Talk</a>
-      </nav>
+      <div className="relative z-10 flex items-center gap-8 lg:gap-12">
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex lg:gap-12">
+          {nav.map((item) => (
+            <NavLink key={item.to} to={item.to} className={link}>{item.label}</NavLink>
+          ))}
+          <a href={site.mailto} onClick={goToContact} className={link}>Let’s Talk</a>
+        </nav>
 
-      <button
-        type="button"
-        aria-label={open ? 'Close menu' : 'Open menu'}
-        aria-expanded={open}
-        aria-controls="mobile-menu"
-        onClick={() => setMenu(!open)}
-        className="relative z-10 -mr-3 size-11 cursor-pointer md:hidden"
-      >
-        <MenuIcon open={open} />
-      </button>
+        <div className="flex items-center">
+          {/* The icon sits 9px inside its 36px box, so pull it out to line up with the page edge. */}
+          <ThemeToggle className="max-md:mr-0 md:-mr-[9px]" />
+          <button
+            type="button"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setMenu(!open)}
+            className="relative -mr-3 size-11 cursor-pointer md:hidden"
+          >
+            <MenuIcon open={open} />
+          </button>
+        </div>
+      </div>
     </header>
 
       <div

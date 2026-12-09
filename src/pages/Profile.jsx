@@ -473,7 +473,7 @@ function Philosophy() {
   // and Community follow it above Focus too, so the line stays pinned until they have covered the whole screen.
   return (
     <section ref={scope} className="flex flex-col items-center px-4 py-26 max-md:relative max-md:z-30 max-md:bg-page max-md:motion-safe:-mt-[100svh] md:px-page md:py-24 lg:h-158.25 lg:py-0 lg:pt-50.25">
-      <p data-reveal data-philosophy className="w-full max-w-[15.48em] text-center text-[20px] md:text-h1 md:-translate-x-[8.5px] leading-[1.53] tracking-normal text-black">
+      <p data-reveal data-philosophy className="w-full max-w-[15.48em] text-center text-[20px] md:text-h1 md:-translate-x-[8.5px] leading-[1.53] tracking-normal text-fg">
         Everything I make starts with{' '}
         <br className="max-sm:hidden" />
         <span className="relative whitespace-pre font-script">
@@ -624,8 +624,8 @@ const GLITCH_WORD_GAP = 0.13
 const GLITCH_FLICKER_EVERY = 3.2
 const GLITCH_FLICKERS = [0.4, 0.8]
 const HOBBY_LINES = [
-  { text: 'Football, Video Gaming, Fine Art', tone: 'text-black' },
-  { text: 'Drawings, and Strategy Games.', tone: 'text-black' },
+  { text: 'Football, Video Gaming, Fine Art', tone: 'text-fg' },
+  { text: 'Drawings, and Strategy Games.', tone: 'text-fg' },
 ]
 // In Figma the "oo" of Football is two footballs set in the space of seven word spaces.
 const FOOTBALL_GAP = '       '
