@@ -75,10 +75,6 @@ export const works = [
   { name: 'Fleetkit', to: '/work/fleetkit', thumb: '/images/work/fleetkit-thumb.webp', tags: 'digital, commercial, shopping' },
   { name: 'Acemyx', to: '/work/acemyx', tags: 'identity, digital, education' },
   { name: 'Placeam Design Studio', to: '/work/placeam-design-studio', tags: 'digital, fashion, ai' },
-  { name: 'Placeam Cut and Shape', to: '/work/placeam-cut-and-shape', tags: 'digital, fashion, ai' },
-  { name: 'Placeam Freehand Pen', to: '/work/placeam-freehand-pen', tags: 'digital, fashion, ai' },
-  { name: 'Placeam Order Several', to: '/work/placeam-order-several', tags: 'digital, fashion, shopping' },
-  { name: 'Voomies', tags: 'digital, commercial, shopping' },
   { name: 'Campusx', tags: 'digital, food & drink, shopping' },
 ]
 
