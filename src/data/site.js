@@ -98,8 +98,7 @@ export const partnerLogos = [
 export const communityLogos = [
   { src: '/images/profile/logo-nacoss.svg', alt: 'NACOSS', height: 21, box: 204 },
   { src: '/images/profile/logo-updates.svg', alt: 'Updates', height: 100, box: 217 },
-  // TODO: name this community; the Figma layer is unnamed ("Group 72").
-  { src: '/images/profile/logo-community-mark.svg', alt: 'Community logo', height: 34.48, box: 204 },
+  { src: '/images/profile/logo-kwarabuild.svg', alt: 'KwaraBuild', height: 34.48, box: 204 },
   { src: '/images/profile/logo-cowrywise.svg', alt: 'Cowrywise', height: 32.66, box: 204 },
 ]
 
