@@ -78,24 +78,35 @@ export const works = [
   { name: 'Campusx', tags: 'digital, food & drink, shopping' },
 ]
 
+// Two rows, as in Figma. Heights are each logo's Figma height; box is its slot width.
 export const partnerLogos = [
-  { src: '/images/profile/logo-acemyx.svg', alt: 'Acemyx', height: 29.84, box: 204 },
-  { src: '/images/profile/logo-campusx.svg', alt: 'CampusX', height: 29.8, box: 204 },
-  { src: '/images/profile/logo-fleetkit.svg', alt: 'Fleetkit', height: 22.16, box: 204 },
-  { src: '/images/profile/logo-looprail.svg', alt: 'Looprail', height: 100, box: 217 },
-  { src: '/images/profile/logo-studione.svg', alt: 'Studione', height: 22, box: 217 },
+  [
+    { src: '/images/profile/logo-acemyx.svg', alt: 'Acemyx', height: 29.84, box: 204 },
+    { src: '/images/profile/logo-campusx.svg', alt: 'CampusX', height: 29.8, box: 204 },
+    { src: '/images/profile/logo-fleetkit.svg', alt: 'Fleetkit', height: 22.16, box: 204 },
+    { src: '/images/profile/logo-rework.svg', alt: 'Rework', height: 29.44, box: 217 },
+    { src: '/images/profile/logo-studione.svg', alt: 'Studione', height: 28.78, box: 209.2 },
+  ],
+  [
+    { src: '/images/profile/logo-looprail.svg', alt: 'Looprail', height: 100, box: 217 },
+    { src: '/images/profile/logo-mimuads.svg', alt: 'Mimuads', height: 33, box: 204 },
+    { src: '/images/profile/logo-rtig.svg', alt: 'RtiG Inc.', height: 28.03, box: 204 },
+    { src: '/images/profile/logo-placeam.svg', alt: 'Placeam', height: 24, box: 204 },
+  ],
 ]
 
 export const communityLogos = [
-  { src: '/images/profile/logo-gdgoc.svg', alt: 'GDGoC', height: 100, box: 204 },
-  { src: '/images/profile/logo-nacoss.svg', alt: 'NACOSS', height: 35.14, box: 204 },
-  { src: '/images/profile/logo-kwarabuild.svg', alt: 'KwaraBuild', height: 34.1, box: 217 },
+  { src: '/images/profile/logo-nacoss.svg', alt: 'NACOSS', height: 21, box: 204 },
+  { src: '/images/profile/logo-updates.svg', alt: 'Updates', height: 100, box: 217 },
+  // TODO: name this community; the Figma layer is unnamed ("Group 72").
+  { src: '/images/profile/logo-community-mark.svg', alt: 'Community logo', height: 34.48, box: 204 },
+  { src: '/images/profile/logo-cowrywise.svg', alt: 'Cowrywise', height: 32.66, box: 204 },
 ]
 
-export const eventCards = [
-  { left: 0, top: 36.66, w: 262.23, h: 314.695, rotate: -6, bg: '#fdfdfd', src: '/images/profile/event-1.webp' },
-  { left: 183.79, top: 91, w: 251.136, h: 306.206, rotate: 3.66, bg: '#f44a32', label: { src: '/images/profile/event-design-team.svg', alt: 'Design Team', width: 96, height: 63 } },
-  { left: 339.79, top: 0, w: 254.993, h: 309.179, rotate: -4.46, bg: '#0038ff', src: '/images/profile/event-3.webp' },
-  { left: 512.79, top: 93, w: 240.443, h: 297.853, rotate: -1.48, bg: '#fdfdfd', src: '/images/profile/event-4.webp' },
-  { left: 664.76, top: 19.98, w: 261.957, h: 314.489, rotate: 5.94, bg: '#fdfdfd', src: '/images/profile/event-5.webp' },
+export const experience = [
+  { role: 'Design Engineer', company: 'Placeam', date: 'Present', current: true },
+  { role: 'Creative Designer', company: 'Rework', date: '2026' },
+  { role: 'Web Designer', company: 'Levek Design', date: 'Nov 2025' },
+  { role: 'UI/UX Designer', company: 'Freelance', date: '2025' },
+  { role: 'Product Designer', company: 'Acemyx', date: '2024' },
 ]

@@ -1,14 +1,13 @@
-import { Fragment, useRef } from 'react'
+import { useRef } from 'react'
 import ArrowLink from '../components/ArrowLink.jsx'
-import MeshImage from '../components/MeshImage.jsx'
 import ScaledStage from '../components/ScaledStage.jsx'
-import { communityLogos, eventCards, partnerLogos } from '../data/site.js'
+import { communityLogos, experience, partnerLogos } from '../data/site.js'
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from '../lib/motion.js'
 
 const P = '/images/profile'
 
 const KEY_SRC = `${P}/hero-key.webp`
-// The same three motions as the glass key it replaces: a slow drift, a light sweep and a press.
+// Three motions on the key: a slow drift, a light sweep and a press.
 const KEY_DRIFT = 4.8
 const KEY_SWEEP_EVERY = 3.6
 const KEY_PRESS_EVERY = 3.2
@@ -46,10 +45,10 @@ function Hero() {
   )
 
   return (
-    <section ref={scope} className="relative mx-auto flex min-h-svh max-w-[1512px] flex-col items-center justify-center px-page pb-12 pt-19.5 lg:block lg:h-148.5 lg:min-h-0 lg:pb-0 lg:pt-43.75">
-      <div data-key className="relative mx-auto size-[min(64vw,274px)] will-change-transform lg:size-[clamp(180px,18.1vw,274px)] lg:translate-x-0.5">
+    <section ref={scope} className="relative mx-auto flex min-h-svh max-w-[1512px] flex-col items-center justify-center px-page pb-12 pt-19.5 lg:block lg:h-148.5 lg:min-h-0 lg:pb-0 lg:pt-50">
+      <div data-key className="relative mx-auto aspect-[1312/1199] w-[min(58vw,246px)] will-change-transform lg:w-[clamp(160px,16.27vw,246px)]">
         <div data-key-press className="relative size-full origin-bottom">
-          <img src={KEY_SRC} alt="Keyboard key" width="277" height="278" className="block size-full" />
+          <img src={KEY_SRC} alt="Keyboard key" width="246" height="225" className="block size-full" />
           {/* The light band only shows on the key itself, with a faint colour split at its edges like the glass had. */}
           <div
             data-key-sweep
@@ -75,10 +74,9 @@ function Hero() {
   )
 }
 
-// The cards from Figma's Profile Intro Images, in order. The last image is the card's resting state: the portrait.
-const INTRO_IMAGES = [2, 3, 4, 5, 1].map((n) => `${P}/intro-${n}.webp`)
+// Figma's stacked card. It grows in and pushes the two lines apart.
+const INTRO_SRC = `${P}/intro-card.webp`
 const INTRO_GROW = 1.1
-const INTRO_FLIP_BEAT = 0.35
 const INTRO_TEXT_GAP = 12
 
 function Intro() {
@@ -92,22 +90,6 @@ function Intro() {
       const card = scope.current.querySelector('[data-intro-card]')
       const heading = scope.current.querySelector('h1')
       const text = scope.current.querySelector('p')
-      const layers = gsap.utils.toArray('img', card)
-      const show = (active) => layers.forEach((layer, index) => {
-        layer.style.visibility = index === active ? 'visible' : 'hidden'
-      })
-      const flipThroughImages = (vars) => {
-        const steps = { index: 0 }
-
-        return gsap.to(steps, {
-          index: layers.length,
-          duration: layers.length * INTRO_FLIP_BEAT,
-          ease: `steps(${layers.length})`,
-          repeat: -1,
-          onUpdate: () => show(Math.floor(steps.index) % layers.length),
-          ...vars,
-        })
-      }
       const media = gsap.matchMedia()
 
       // Desktop: the words start together and the growing card pushes them apart.
@@ -124,22 +106,6 @@ function Intro() {
         )
 
         const middle = card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2
-        const steps = { index: 0 }
-        const flip = flipThroughImages({ paused: true })
-        let inView = true
-        let grown = false
-        // Watch the section, not the card: the card rides in the scrolling content, which would offset its range.
-        const viewport = ScrollTrigger.create({
-          trigger: scope.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          onToggle: (self) => {
-            inView = self.isActive
-            if (grown) flip.paused(!inView)
-          },
-        })
-
-        show(0)
         gsap.set(card, { scale: 0 })
         gsap.set(heading, { x: middle - INTRO_TEXT_GAP - heading.getBoundingClientRect().right })
         gsap.set(text, { x: middle + INTRO_TEXT_GAP - text.getBoundingClientRect().left })
@@ -148,25 +114,9 @@ function Intro() {
           .timeline({ scrollTrigger: { trigger: scope.current, start: 'center 70%', once: true } })
           .to(card, { scale: 1, duration: INTRO_GROW, ease: 'power3.inOut' }, 0)
           .to([heading, text], { x: 0, duration: INTRO_GROW, ease: 'power3.inOut' }, 0)
-          .to(steps, {
-            index: layers.length - 1,
-            duration: INTRO_GROW,
-            ease: `steps(${layers.length - 1})`,
-            onUpdate: () => show(Math.round(steps.index)),
-          }, 0)
-          .call(() => {
-            grown = true
-            flip.paused(!inView)
-          })
-
-        return () => {
-          viewport.kill()
-          flip.kill()
-          show(layers.length - 1)
-        }
       })
 
-      // Phones: the card keeps its size and cuts through the images while in view.
+      // Phones: the three pieces rise in together.
       media.add('(max-width: 767.98px)', () => {
         gsap.from([heading, card, text], {
           autoAlpha: 0,
@@ -176,12 +126,6 @@ function Intro() {
           stagger: 0.08,
           scrollTrigger: { trigger: scope.current, start: 'top 80%', once: true },
         })
-
-        flipThroughImages({
-          scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', toggleActions: 'play pause resume pause' },
-        })
-
-        return () => show(layers.length - 1)
       })
 
       return () => media.revert()
@@ -195,11 +139,7 @@ function Intro() {
         <h1 className="text-h1 font-medium leading-[1.28] tracking-[0.16px] md:absolute md:left-[calc(var(--u)*256)] md:top-[calc(var(--u)*302)] md:whitespace-nowrap md:text-[calc(var(--u)*48)]">
           Hi, I’m <em className="font-normal">Misbah</em>
         </h1>
-        <div data-intro-card role="img" aria-label="Portfolio page preview" className="relative h-64.75 w-55 overflow-hidden rounded-[2.5px] md:absolute md:left-[calc(var(--u)*600)] md:top-[calc(var(--u)*176)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]">
-          {INTRO_IMAGES.map((src, index) => (
-            <img key={src} src={src} alt="" className={`absolute inset-0 size-full object-cover ${index === INTRO_IMAGES.length - 1 ? '' : 'invisible'}`} />
-          ))}
-        </div>
+        <img data-intro-card src={INTRO_SRC} alt="" width="295" height="347" className="relative h-64.75 w-55 rounded-[2.5px] object-cover md:absolute md:left-[calc(var(--u)*600)] md:top-[calc(var(--u)*176)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]" />
         <p className="max-w-80 text-center text-lead leading-[1.3] md:max-w-96.5 md:leading-[1.2] tracking-[0.01em] text-[#f5f5f5] md:absolute md:left-[calc(var(--u)*959)] md:top-[calc(var(--u)*289)] md:w-[calc(var(--u)*386)] md:max-w-none md:text-left md:text-[calc(var(--u)*28)]">
           I’m a product designer and developer. I turn early ideas into products people find easy to use.
         </p>
@@ -209,16 +149,16 @@ function Intro() {
 }
 
 const FOCUS_TEXT_ZOOM = 1.25
-const FOCUS_SENTENCE = 'I design complex web apps with a heavy emphasis on usability and I care about interface motion, and interaction design.'
+const FOCUS_SENTENCE = 'I care about how things look, how they work, and why people need them.'
 const FOCUS_SEGMENTS = [
-  { text: 'I design complex ', first: true },
-  { text: 'web apps', first: true, italic: true },
-  { text: ' with a heavy ' },
-  { text: 'emphasis', emphasis: true },
-  { text: ' on usability and I care about interface ' },
-  { text: 'motion,', lift: true },
+  { text: 'I care about how things ', first: true },
+  { text: 'look', first: true, italic: true },
+  { text: ', how they ' },
+  { text: 'work,', emphasis: true },
   { text: ' and ' },
-  { text: 'interaction design.', last: true },
+  { text: 'why', lift: true },
+  { text: ' people ' },
+  { text: 'need them.', last: true },
 ]
 const FOCUS_LETTERS = FOCUS_SEGMENTS.flatMap(({ text, ...kind }) => [...text].map((char) => ({ char, ...kind })))
 const FOCUS_BOLD_REACH = 2.5
@@ -226,7 +166,7 @@ const FOCUS_MEDIUM_REACH = 4.5
 const FOCUS_LIFT_REACH = 5
 const FOCUS_HEAD_LEAD = 5
 const FOCUS_PHONE_DIM = 0.45
-const FOCUS_RECAP = ['web apps', 'usability', 'interface motion,']
+const FOCUS_RECAP = ['look,', 'work,', 'why']
 const FOCUS_LAST_START = FOCUS_LETTERS.findIndex(({ last }) => last)
 const RECAP_LINE_DELAY = 0.2
 const RECAP_LINE_ERASE = 0.6
@@ -500,12 +440,12 @@ function LogoBox({ box, children }) {
 }
 
 // Every logo keeps its file proportions and scales by the same amount, so they read as one set.
-function LogoRow({ logos }) {
+function LogoRow({ logos, gap = 'lg:gap-x-10' }) {
   return (
-    <div className="mx-auto flex max-w-301.5 flex-wrap items-center justify-center gap-x-8 opacity-60 lg:flex-nowrap lg:gap-x-10">
+    <div className={`mx-auto flex flex-wrap items-center justify-center gap-x-8 ${gap}`}>
       {logos.map(({ src, alt, height, box }) => (
         <LogoBox key={alt} box={box}>
-          <img src={src} alt={alt} style={{ '--logo-h': `${height}px` }} className="h-[calc(var(--logo-h)*0.7)] w-auto max-w-none lg:h-(--logo-h)" />
+          <img loading="lazy" src={src} alt={alt} style={{ '--logo-h': `${height}px` }} className="h-[calc(var(--logo-h)*0.7)] w-auto max-w-none lg:h-(--logo-h)" />
         </LogoBox>
       ))}
     </div>
@@ -514,7 +454,7 @@ function LogoRow({ logos }) {
 
 function Collaboration() {
   return (
-    <section className="bg-void px-page py-20 text-white max-md:relative max-md:z-30 lg:h-138.5 lg:py-0 lg:pt-26">
+    <section className="bg-void px-page pt-20 text-white max-md:relative max-md:z-30 lg:pt-26">
       <div data-reveal className="flex justify-center">
         {[1, 2, 3, 4].map((n) => (
           <img loading="lazy" decoding="async" key={n} src={`${P}/avatar-${n}.webp`} alt="" width="59" height="59" className="-ml-1.5 size-11 first:ml-0 md:-ml-2 md:size-14.75" />
@@ -523,384 +463,82 @@ function Collaboration() {
       <p data-reveal className="mx-auto mt-8.75 max-w-103.25 text-center text-body-lg tracking-[-0.01em]">
         Teams I’ve worked with
       </p>
-      <div data-reveal className="mt-10 lg:mt-24">
-        <LogoRow logos={partnerLogos} />
+      <div data-reveal className="mt-10 flex flex-col lg:mt-24 lg:gap-y-6">
+        {partnerLogos.map((row) => (
+          <LogoRow key={row[0].alt} logos={row} />
+        ))}
       </div>
     </section>
   )
 }
+
+const BOOKS_ALT = 'A row of books: DIY, Principles of Design, 2021–2026, About Me, Product Engineering, Skill Book and My Design Journey'
+
+// The book stack, then the roles, newest first.
+function Journey() {
+  return (
+    <section className="bg-void px-page pt-20 text-white max-md:relative max-md:z-30 lg:pt-73.75">
+      <img data-reveal loading="lazy" src={`${P}/books.svg`} alt={BOOKS_ALT} width="320" height="247" className="mx-auto block w-64 md:w-80 lg:w-[320px] lg:translate-x-[8px]" />
+      <h2 className="sr-only">Experience</h2>
+      <ul className="mx-auto mt-16 max-w-293 divide-y-[1.5px] divide-[#272727] lg:mt-33.25">
+        {experience.map(({ role, company, date, current }) => (
+          <li data-reveal key={role} className="flex items-start justify-between gap-6 py-7 font-medium leading-[1.53] first:pt-0 last:pb-0">
+            <div className="flex flex-col gap-1">
+              <h3 className="text-lead">{role}</h3>
+              <p className="text-body-lg">{company}</p>
+            </div>
+            <p className={`shrink-0 text-body-lg uppercase ${current ? 'text-white' : 'text-[#737373]'}`}>{date}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+// Figma's three stickers in their 240 x 97 group; two turn inside boxes sized for the turn.
+const COMMUNITY_STICKERS = [
+  { src: 'community-1.svg', left: 163.744, top: 14.85, width: 75.947, height: 67.959 },
+  { src: 'community-2.svg', left: 0, top: 12.27, width: 92.614, height: 83.931, art: [85.434, 75.726], rotate: -5.77 },
+  { src: 'community-3.svg', left: 77.2, top: 0, width: 87.836, height: 97.149, art: [80.54, 90.741], rotate: 4.79 },
+]
 
 function Community() {
   return (
-    <section className="overflow-hidden bg-void px-page pb-20 pt-16 text-white max-md:relative max-md:z-30 lg:pb-52.25 lg:pt-26">
-      <h2 data-reveal className="mx-auto max-w-103.25 text-center text-base leading-[1.2] md:text-h2">
-        Communities I’ve built with
-      </h2>
-      <div data-reveal className="mt-16 lg:mt-30">
-        <LogoRow logos={[...communityLogos, { src: `${P}/logo-updates.svg`, alt: 'Updates', height: 100, box: 217 }]} />
-      </div>
-      <div data-reveal className="mx-auto mt-16 max-w-231.75 lg:mt-37.25">
-        <div className="no-scrollbar -mx-page overflow-x-auto px-page md:mx-0 md:overflow-visible md:px-0">
-        <div className="w-160 md:w-auto">
-        <ScaledStage width={927} height={398}>
-          {eventCards.map(({ left, top, w, h, rotate, bg, src, label }) => (
-            <div key={left} className="absolute flex items-center justify-center" style={{ left, top, width: w, height: h }}>
-              <div className="relative h-[292px] w-[233px] overflow-hidden rounded transition-transform duration-300 ease-out hover:-translate-y-2" style={{ backgroundColor: bg, rotate: `${rotate}deg` }}>
-                {src && <MeshImage src={src} alt="Community event" className="absolute left-1/2 top-[8px] h-[242px] w-[216px] -translate-x-1/2 rounded" />}
-                {/* The exported lettering already carries its full tilt on the page, so it undoes the card's rotation. */}
-                {label && (
-                  <img src={label.src} alt={label.alt} width={label.width} height={label.height} className="absolute left-[calc(50%+3.16px)] top-[calc(50%+2.98px)] -translate-x-1/2 -translate-y-1/2" style={{ rotate: `${-rotate}deg` }} />
-                )}
-              </div>
+    <section className="bg-void px-page pb-20 pt-24 text-white max-md:relative max-md:z-30 lg:pb-44.5 lg:pt-79">
+      <div data-reveal aria-hidden="true" className="mx-auto w-48 md:w-[240px]">
+        <ScaledStage width={239.696} height={97.149}>
+          {COMMUNITY_STICKERS.map(({ src, left, top, width, height, art, rotate }) => (
+            <div key={src} className="absolute flex items-center justify-center" style={{ left, top, width, height }}>
+              <img src={`${P}/${src}`} alt="" width={art ? art[0] : width} height={art ? art[1] : height} className="block max-w-none" style={rotate ? { rotate: `${rotate}deg` } : undefined} />
             </div>
           ))}
         </ScaledStage>
-        </div>
-        </div>
+      </div>
+      <h2 data-reveal className="mx-auto mt-8 max-w-103.25 text-center text-body-lg tracking-[-0.01em] lg:mt-15">
+        Communities I’ve built with
+      </h2>
+      <div data-reveal className="mt-10 lg:mt-27.75">
+        <LogoRow logos={communityLogos} gap="lg:gap-x-6" />
       </div>
     </section>
   )
 }
 
-// The Figma stickers. Each sits in its node's box; the rotated ones turn inside a box sized for the turn.
-function GamepadArt() {
-  return (
-    <div className="flex size-full items-center justify-center">
-      <img src={`${P}/hobby-gamepad.svg`} alt="" draggable={false} className="block h-[83.7%] w-[90.19%] max-w-none -rotate-[9.53deg]" />
-    </div>
-  )
-}
+const HOBBIES_ALT = 'Things I enjoy outside design: a game controller, a potion bottle, a puzzle piece, a ring and a football boot, drawn in green dots'
 
-function SwirlArt() {
-  return <img src={`${P}/hobby-squiggle.svg`} alt="" draggable={false} className="absolute left-[-0.79%] top-[-3.95%] block h-[107.9%] w-[115.19%] max-w-none" />
-}
-
-function CoinArt() {
-  return <img src={`${P}/hobby-icon.svg`} alt="" draggable={false} className="block size-full" />
-}
-
-function BoltArt() {
-  return (
-    <div className="flex size-full items-center justify-center">
-      <div className="relative h-[80.54%] w-[75.35%] rotate-20">
-        <img src={`${P}/hobby-bolt.svg`} alt="" draggable={false} className="absolute left-0 top-[-0.29%] block h-[100.58%] w-full max-w-none" />
-      </div>
-    </div>
-  )
-}
-
-function BallArt() {
-  return <img src={`${P}/hobby-ball.svg`} alt="" draggable={false} className="block size-full" />
-}
-
-// Figma positions, in em of the 48px line and measured from the text box's top left (x 371, y 244 on the artboard).
-const HOBBY_STICKERS = [
-  { Art: GamepadArt, left: 444.12, top: -56, width: 84.482, height: 68.224 },
-  { Art: SwirlArt, left: 476, top: 108, width: 130.648, height: 101.156 },
-  { Art: CoinArt, left: 659, top: 150, width: 59, height: 59 },
-  { Art: BoltArt, left: 105, top: 104, width: 115.759, height: 122.69 },
-]
-const em = (px) => `${px / 48}em`
-
-const HOBBY_PIECES = [
-  ...HOBBY_STICKERS,
-  { Art: BallArt, width: 36.25, height: 36.25 },
-]
-const PIECE_POOL = [...HOBBY_PIECES, ...HOBBY_PIECES, ...HOBBY_PIECES]
-
-const spawnDistance = () => Math.min(130, window.innerWidth * 0.2)
-const SPAWN_GAP_MS = 90
-const GRAVITY = 3000
-const HOP = 70
-const MAX_TILT = 12
-// About the size of the stickers placed around the line (their longest side is 59–151px in Figma).
-const pieceSize = () => gsap.utils.clamp(48, 120, window.innerWidth * 0.08)
-const fallTime = (distance) => Math.sqrt((2 * Math.max(distance, 1)) / GRAVITY)
-
-// The page's own accents, used for the glitch instead of the reference's colours.
-const GLITCH_COLORS = ['#fd6e36', '#0038ff', '#78fda5', '#fafd86']
-const GLITCH_FRAME = 0.045
-const GLITCH_WORD_GAP = 0.13
-const GLITCH_FLICKER_EVERY = 3.2
-const GLITCH_FLICKERS = [0.4, 0.8]
-const HOBBY_LINES = [
-  { text: 'Football, Video Gaming, Fine Art', tone: 'text-fg' },
-  { text: 'Drawings, and Strategy Games.', tone: 'text-fg' },
-]
-// In Figma the "oo" of Football is two footballs set in the space of seven word spaces.
-const FOOTBALL_GAP = '       '
-
-const IDLE_BOB = 4
-const IDLE_TILT = 3
-const IDLE_BEATS = [3.4, 4.1, 3.7, 4.6]
-const BALL_SPIN = 7
-const BALL_REST = 0.9
-const HOBBY_SENTENCE = HOBBY_LINES.map(({ text }) => text).join(' ')
-const SLICE_BANDS = ['inset(0 0 66% 0)', 'inset(34% 0 33% 0)', 'inset(67% 0 0 0)']
-const SPECKS = [[18, 108], [30, 118], [42, 104]]
-
-// Repeatable pseudo-random numbers, so each word keeps its own shard layout.
-const seeded = (seed) => {
-  const value = Math.sin(seed * 12.9898) * 43758.5453
-  return value - Math.floor(value)
-}
-
-const rgbSplit = (amount) => (amount
-  ? `${-0.07 * amount}em 0 ${GLITCH_COLORS[1]}, ${0.07 * amount}em 0 ${GLITCH_COLORS[0]}, 0 ${0.05 * amount}em ${GLITCH_COLORS[3]}`
-  : 'none')
-
-function FootballLabel() {
-  return (
-    <>
-      F
-      <span className="relative whitespace-pre">
-        {FOOTBALL_GAP}
-        <img data-ball="spin" src={`${P}/hobby-ball.svg`} alt="" className="absolute top-[0.3125em] size-[0.7552em] max-w-none" style={{ left: 'var(--ball-1)' }} />
-        <img data-ball="hop" src={`${P}/hobby-ball.svg`} alt="" className="absolute top-[0.3125em] size-[0.7552em] max-w-none origin-bottom" style={{ left: 'var(--ball-2)' }} />
-      </span>
-      tball,
-    </>
-  )
-}
-
-function GlitchWord({ word, index }) {
-  const football = word === 'Football,'
-  const ghost = football ? `F${FOOTBALL_GAP}tball,` : word
-
-  const shards = [0, 1, 2].map((n) => {
-    const r = (k) => seeded(index * 7 + n * 3 + k)
-    return {
-      left: `${-8 + r(1) * 50}%`,
-      top: `${-25 + r(2) * 40}%`,
-      width: `${45 + r(3) * 45}%`,
-      height: `${70 + r(4) * 50}%`,
-      rotate: `${-14 + r(5) * 28}deg`,
-      background: GLITCH_COLORS[(index + n) % GLITCH_COLORS.length],
-      clipPath: `polygon(${r(6) * 18}% 0, 100% ${r(7) * 22}%, ${82 + r(8) * 18}% 100%, 0 ${78 + r(9) * 22}%)`,
-    }
-  })
-
-  return (
-    <span data-word className="relative inline-block">
-      <span data-word-text className="whitespace-pre">{football ? <FootballLabel /> : word}</span>
-      <span data-shards aria-hidden="true" className="pointer-events-none invisible absolute inset-0">
-        {shards.map((style, n) => (
-          <span key={n} className="absolute" style={style} />
-        ))}
-        <span className="absolute inset-0 whitespace-pre text-white [-webkit-text-stroke:0.035em_#0a0a0a] [paint-order:stroke]">{ghost}</span>
-      </span>
-      <span data-slices aria-hidden="true" className="pointer-events-none invisible absolute inset-0">
-        {SLICE_BANDS.map((band, n) => (
-          <span key={band} data-slice className="absolute inset-0 whitespace-pre" style={{ clipPath: band, color: GLITCH_COLORS[(index + n + 1) % GLITCH_COLORS.length] }}>
-            {ghost}
-          </span>
-        ))}
-        {SPECKS.map(([left, top]) => (
-          <span key={left} className="absolute size-[0.12em] rounded-full bg-[#f44a32]" style={{ left: `${left + seeded(index + left) * 40}%`, top: `${top}%` }} />
-        ))}
-      </span>
-    </span>
-  )
-}
-
+// The green band from Figma: the dotted drawing darkens the green, then a soft light wash and a colour burn layer sit on top.
+// The 1512 x 515 composition covers the band, so it crops at the sides instead of stretching on wide screens.
 function Hobbies() {
-  const scope = useRef(null)
-
-  useGSAP(
-    (_, contextSafe) => {
-      if (prefersReducedMotion()) return undefined
-
-      const words = scope.current.querySelector('[data-hobby-words]')
-      const pieces = gsap.utils.toArray('[data-piece]')
-      const running = new Map()
-      const last = { x: 0, y: 0, time: 0, placed: false }
-      let next = 0
-      let layer = 1
-
-      const drop = contextSafe((x, y) => {
-        const piece = pieces[next]
-        next = (next + 1) % pieces.length
-        running.get(piece)?.kill()
-
-        const size = Math.min(pieceSize(), Number(piece.dataset.limit) || Infinity)
-        const fit = size / Math.max(Number(piece.dataset.width), Number(piece.dataset.height))
-        const tilt = gsap.utils.random(-MAX_TILT, MAX_TILT)
-        const hang = y + 16
-        const floor = Math.max(window.innerHeight, hang + 1)
-        const exit = floor + size
-
-        gsap.set(piece, { x, y, xPercent: -50, yPercent: -50, rotation: tilt, scale: fit * 0.7, autoAlpha: 1, zIndex: (layer += 1) })
-
-        const timeline = gsap.timeline()
-        timeline
-          .to(piece, { scale: fit, duration: 0.22, ease: 'back.out(2)' }, 0)
-          .to(piece, { y: hang, duration: 0.3, ease: 'sine.out' }, 0)
-          .to(piece, { y: floor, rotation: tilt + gsap.utils.random(-8, 8), duration: fallTime(floor - hang), ease: 'power2.in' })
-          .to(piece, { y: floor - HOP, duration: fallTime(HOP), ease: 'power2.out' })
-          .to(piece, { y: exit, duration: fallTime(exit - floor + HOP), ease: 'power2.in' })
-          .set(piece, { autoAlpha: 0 })
-        running.set(piece, timeline)
-      })
-
-      const pointIn = (event) => [event.clientX, event.clientY]
-
-      const place = (x, y, now) => {
-        last.x = x
-        last.y = y
-        last.time = now
-        last.placed = true
-        drop(x, y)
-      }
-
-      const onMove = (event) => {
-        const [x, y] = pointIn(event)
-        const now = performance.now()
-        if (!last.placed) {
-          last.x = x
-          last.y = y
-          last.placed = true
-          return
-        }
-        if (Math.hypot(x - last.x, y - last.y) >= spawnDistance() && now - last.time >= SPAWN_GAP_MS) place(x, y, now)
-      }
-      const onLeave = () => {
-        last.placed = false
-      }
-      const onDown = (event) => {
-        if (event.pointerType === 'touch') place(...pointIn(event), performance.now())
-      }
-
-      // Pieces fall only where the visitor taps or moves across the words.
-      words.addEventListener('pointermove', onMove)
-      words.addEventListener('pointerleave', onLeave)
-      words.addEventListener('pointerdown', onDown)
-
-      // Each word arrives as colour shards, breaks into slices, then settles out of a colour split.
-      const wordEls = gsap.utils.toArray('[data-word]', words)
-      const glitching = new Set()
-      const glitch = (word) => {
-        const label = word.querySelector('[data-word-text]')
-        const shards = word.querySelector('[data-shards]')
-        const slices = word.querySelector('[data-slices]')
-        glitching.add(word)
-
-        return gsap
-          .timeline({ onComplete: () => glitching.delete(word) })
-          .set(label, { visibility: 'hidden', textShadow: 'none' }, 0)
-          .set(shards, { visibility: 'visible' }, 0)
-          .set(shards, { visibility: 'hidden' }, GLITCH_FRAME * 2)
-          .set(word.querySelectorAll('[data-slice]'), { x: () => `${gsap.utils.random(-0.18, 0.18)}em` }, GLITCH_FRAME * 2)
-          .set(slices, { visibility: 'visible' }, GLITCH_FRAME * 2)
-          .set(slices, { visibility: 'hidden' }, GLITCH_FRAME * 4)
-          .set(label, { visibility: 'visible', textShadow: rgbSplit(1) }, GLITCH_FRAME * 4)
-          .set(label, { textShadow: rgbSplit(0.6) }, GLITCH_FRAME * 5)
-          .set(label, { textShadow: rgbSplit(0.3) }, GLITCH_FRAME * 6)
-          .set(label, { textShadow: rgbSplit(0) }, GLITCH_FRAME * 8)
-      }
-
-      const glitchRandomWord = () => {
-        const resting = wordEls.filter((word) => !glitching.has(word))
-        if (resting.length) glitch(gsap.utils.random(resting))
-      }
-
-      // The line is written once; after that single words flicker on their own, forever.
-      const typeIn = gsap.timeline({ paused: true })
-      wordEls.forEach((word, index) => {
-        typeIn.add(() => {
-          glitch(word)
-        }, index * GLITCH_WORD_GAP)
-      })
-      typeIn.set({}, {}, wordEls.length * GLITCH_WORD_GAP + GLITCH_FRAME * 8)
-
-      const flicker = gsap.timeline({ paused: true, repeat: -1 })
-      GLITCH_FLICKERS.forEach((share) => flicker.add(glitchRandomWord, GLITCH_FLICKER_EVERY * share))
-      flicker.set({}, {}, GLITCH_FLICKER_EVERY)
-      typeIn.eventCallback('onComplete', () => flicker.paused(!inView.isActive))
-
-      gsap.set('[data-word-text]', { visibility: 'hidden' })
-      const inView = ScrollTrigger.create({
-        trigger: words,
-        start: 'top 75%',
-        end: 'bottom top',
-        onToggle: (self) => {
-          if (!typeIn.progress()) typeIn.play()
-          if (typeIn.progress() === 1) flicker.paused(!self.isActive)
-        },
-      })
-
-      // Idle motion, like objects resting in water: each sticker bobs and tilts a little on its own slow beat.
-      const idle = gsap.utils.toArray('[data-sticker]', scope.current).map((sticker, index) =>
-        gsap.fromTo(
-          sticker,
-          { y: -IDLE_BOB, rotation: -IDLE_TILT },
-          { y: IDLE_BOB, rotation: IDLE_TILT, duration: IDLE_BEATS[index % IDLE_BEATS.length], ease: 'sine.inOut', repeat: -1, yoyo: true, delay: -index * 0.9 },
-        ),
-      )
-      // One football turns slowly; the other hops softly and settles with a slight squash.
-      const spin = gsap.to(scope.current.querySelector('[data-ball="spin"]'), { rotation: 360, duration: BALL_SPIN, ease: 'none', repeat: -1 })
-      const hop = gsap
-        .timeline({ repeat: -1, repeatDelay: BALL_REST })
-        .to('[data-ball="hop"]', { y: '-0.28em', duration: 0.42, ease: 'sine.out' })
-        .to('[data-ball="hop"]', { y: 0, duration: 0.42, ease: 'sine.in' })
-        .to('[data-ball="hop"]', { scaleY: 0.9, scaleX: 1.06, duration: 0.09, ease: 'sine.out' })
-        .to('[data-ball="hop"]', { scaleY: 1, scaleX: 1, duration: 0.3, ease: 'back.out(2.5)' })
-      const motion = [...idle, spin, hop]
-      const onScreen = ScrollTrigger.create({
-        trigger: scope.current,
-        start: 'top bottom',
-        end: 'bottom top',
-        onToggle: (self) => motion.forEach((tween) => tween.paused(!self.isActive)),
-      })
-
-      return () => {
-        onScreen.kill()
-        inView.kill()
-        typeIn.kill()
-        flicker.kill()
-        gsap.set('[data-word-text]', { visibility: 'visible', textShadow: 'none' })
-        words.removeEventListener('pointermove', onMove)
-        words.removeEventListener('pointerleave', onLeave)
-        words.removeEventListener('pointerdown', onDown)
-      }
-    },
-    { scope },
-  )
-
   return (
-    <section ref={scope} className="relative flex flex-col items-center px-page py-28 lg:pb-33 lg:pt-61">
-      {/* Figma: 48px Regular, 1.4 leading, 0.96px tracking, a 771px box; stickers are placed in em so they scale with the line. */}
-      <div className="relative text-h3 md:text-[clamp(1.625rem,2.64vw,2.375rem)]">
-      <p data-hobby-words className="w-[16.0625em] max-w-full text-center leading-[1.4] tracking-[0.02em] [--ball-1:-0.0313em] [--ball-2:0.7656em]">
-        <span className="sr-only">{HOBBY_SENTENCE}</span>
-        {HOBBY_LINES.map(({ text: line, tone }, lineIndex) => {
-          const before = HOBBY_LINES.slice(0, lineIndex).reduce((count, { text: earlier }) => count + earlier.split(' ').length, 0)
-          return (
-            <span key={line} aria-hidden="true" className={`md:block ${tone}`}>
-              {line.split(' ').map((word, index) => (
-                <Fragment key={word}>
-                  {index > 0 && ' '}
-                  <GlitchWord word={word} index={before + index} />
-                </Fragment>
-              ))}
-              {lineIndex < HOBBY_LINES.length - 1 && ' '}
-            </span>
-          )
-        })}
-      </p>
-        {HOBBY_STICKERS.map(({ Art, left, top, width, height }) => (
-          <div key={left} data-sticker aria-hidden="true" className="pointer-events-none absolute" style={{ left: em(left), top: em(top), width: em(width), height: em(height) }}>
-            <Art />
+    <section className="relative isolate h-[min(34.06vw,515px)] overflow-hidden bg-[#6aeb8f] max-md:z-30">
+      <div className="absolute left-1/2 top-1/2 aspect-[1512/515] w-[max(100%,calc(min(34.06vw,515px)*1512/515))] -translate-x-1/2 -translate-y-1/2 bg-[#6aeb8f]">
+        <img loading="lazy" src={`${P}/hobbies.webp`} alt={HOBBIES_ALT} width="2132" height="738" className="absolute inset-x-0 top-0 h-[100.19%] w-full object-cover mix-blend-darken" />
+        <div className="absolute inset-x-0 top-0 h-[100.19%] bg-[#108131] opacity-28 mix-blend-soft-light" />
+        <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-[156.7%] w-[132.94%] -translate-x-1/2 -translate-y-1/2 mix-blend-color-burn">
+          <div className="absolute inset-[0_-0.76%_-0.25%_-1.73%]">
+            <img loading="lazy" src={`${P}/hobbies-overlay.svg`} alt="" className="block size-full max-w-none" />
           </div>
-        ))}
-      </div>
-      <p data-reveal className="mt-8 text-base-lg leading-6 tracking-[0.02em] text-muted lg:mt-22.5">(Beyond Design)</p>
-      {/* Pieces fall in a screen-sized layer, so only the screen's edge can cut them off. */}
-      <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
-        {PIECE_POOL.map(({ Art, width, height, limit }, index) => (
-          <div key={index} data-piece data-width={width} data-height={height} data-limit={limit} aria-hidden="true" className="invisible absolute left-0 top-0" style={{ width, height }}>
-            <Art />
-          </div>
-        ))}
+        </div>
       </div>
     </section>
   )
@@ -916,6 +554,7 @@ function Profile() {
       </div>
       <Philosophy />
       <Collaboration />
+      <Journey />
       <Community />
       <Hobbies />
     </>

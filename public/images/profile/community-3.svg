@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="80.5396" height="90.7406" viewBox="0 0 80.5396 90.7406" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 81">
+<ellipse id="Ellipse 78" cx="40.2698" cy="45.3704" rx="38.0938" ry="43.4769" transform="rotate(-2.93479 40.2698 45.3704)" fill="#1FB9D6"/>
+<mask id="stroke0_0_247" fill="white">
+<path d="M68.3213 44.0636C69.2292 61.7734 57.3862 76.7749 41.8692 77.5704C26.3522 78.3659 13.0371 64.6542 12.1292 46.9444C11.2213 29.2346 23.0643 14.2331 38.5813 13.4376C54.0984 12.6421 67.4134 26.3538 68.3213 44.0636Z"/>
+</mask>
+<path id="Ellipse 77" d="M68.3213 44.0636C69.2292 61.7734 57.3862 76.7749 41.8692 77.5704C26.3522 78.3659 13.0371 64.6542 12.1292 46.9444C11.2213 29.2346 23.0643 14.2331 38.5813 13.4376C54.0984 12.6421 67.4134 26.3538 68.3213 44.0636Z" stroke-width="9.06122" stroke="black" mask="url(#stroke0_0_247)"/>
+<path id="Vector 259" d="M37.3939 15.3187C55.1927 30.5286 56.1635 59.9775 43.8662 75.5111" stroke-width="4.53061" stroke="black"/>
+<path id="Vector 261" d="M17.364 31.8775L60.6597 27.5615" stroke-width="4.53061" stroke="black"/>
+<path id="Vector 263" d="M19.953 63.9697L63.2486 59.6537" stroke-width="4.53061" stroke="black"/>
+<path id="Vector 262" d="M15.388 47.6803L65.872 42.8262" stroke-width="4.53061" stroke="black"/>
+<path id="Vector 260" d="M35.1173 15.6141C21.5268 34.6781 27.7091 63.4872 43.3991 75.5843" stroke-width="4.53061" stroke="black"/>
+</g>
+</svg>
