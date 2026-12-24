@@ -1,41 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { gsap, prefersReducedMotion } from '../lib/motion.js'
 
-// Hover effect after the Archives Artifact logo animation (Gunnar Gray): the picture's bright shapes turn
-// into a grid of solid cells, and a drifting noise field eats into them. Cells at the eaten edge
-// flicker as 0, 1 and * before they go, then the shapes grow back. One cycle is about 6 seconds.
+// Hover effect after the Archives Artifact logo animation (Gunnar Gray), applied only where the pointer is.
+// A soft touch: the picture keeps its own look, and just under the pointer a few of its dots, on the icons
+// and on the dot matrix around them, turn into 0, 1 and *, thinning out to a speckled edge. The spot settles back almost as soon as the pointer moves on.
 const CELL = 9.5
 const MIN_COLUMNS = 56
 const MAX_COLUMNS = 170
-const CYCLE = 6
+const RADIUS = 44
+const RECOVER = 0.35
 const GLYPHS = ['0', '1', '*']
-const EDGE = 0.075
-const DUST = 0.05
-const FADE_IN = 0.3
-const SETTLE = 0.7
 
-// Value noise with smooth interpolation: enough for soft drifting blobs, and cheap per cell.
 const hash = (x, y, z) => {
   const value = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453
   return value - Math.floor(value)
 }
 const smooth = (t) => t * t * (3 - 2 * t)
-const lerp = (a, b, t) => a + (b - a) * t
-function noise(x, y, z) {
-  const xi = Math.floor(x)
-  const yi = Math.floor(y)
-  const zi = Math.floor(z)
-  const u = smooth(x - xi)
-  const v = smooth(y - yi)
-  const w = smooth(z - zi)
-  const corner = (dx, dy, dz) => hash(xi + dx, yi + dy, zi + dz)
-  return lerp(
-    lerp(lerp(corner(0, 0, 0), corner(1, 0, 0), u), lerp(corner(0, 1, 0), corner(1, 1, 0), u), v),
-    lerp(lerp(corner(0, 0, 1), corner(1, 0, 1), u), lerp(corner(0, 1, 1), corner(1, 1, 1), u), v),
-    w,
-  )
-}
-const field = (x, y, t) => noise(x * 0.09 + t * 0.35, y * 0.13, t * 0.22) * 0.65 + noise(x * 0.23, y * 0.29 - t * 0.3, t * 0.4 + 7) * 0.35
 
 // Reads the image, cropped the way object-cover crops it, into one sample per cell.
 function sampleCells(image, columns, rows, boxWidth, boxHeight) {
@@ -57,7 +37,6 @@ function sampleCells(image, columns, rows, boxWidth, boxHeight) {
   const sorted = [...light].sort((a, b) => a - b)
   const low = sorted[Math.floor(sorted.length * 0.2)]
   const high = sorted[Math.floor(sorted.length * 0.985)]
-  const cut = low + (high - low) * 0.32
 
   const average = (pick) => {
     const sum = [0, 0, 0]
@@ -69,23 +48,23 @@ function sampleCells(image, columns, rows, boxWidth, boxHeight) {
       sum[2] += data[i * 4 + 2]
       count += 1
     })
-    return sum.map((channel) => Math.round(channel / Math.max(1, count)))
+    return `rgb(${sum.map((channel) => Math.round(channel / Math.max(1, count))).join(',')})`
   }
 
-  const cells = []
-  light.forEach((value, i) => {
-    if (value < cut) return
-    cells.push({ x: i % columns, y: Math.floor(i / columns), shade: Math.min(1, (value - cut) / (high - cut)), seed: hash(i, 3, 9) })
-  })
+  // Every cell reacts: the icons' bright cells in their own ink, the dot matrix around them in a dimmer green.
+  const cut = low + (high - low) * 0.3
+  const cells = light.map((value, i) => ({ index: i, x: i % columns, y: Math.floor(i / columns), seed: hash(i, 3, 9), icon: value >= cut }))
   return {
     cells,
-    ground: `rgb(${average((value) => value <= low).join(',')})`,
-    // The brightest dots, lifted a quarter of the way to white so the cells read crisp like the reference.
-    ink: average((value) => value >= low + (high - low) * 0.85).map((channel) => Math.round(channel + (255 - channel) * 0.25)),
+    cover: { scale, sx, sy },
+    // Eaten cells show the band behind the shape: the ground picture if there is one, else its average colour.
+    ground: average((value) => value <= low),
+    ink: average((value) => value >= low + (high - low) * 0.8),
+    dim: average((value) => value >= low + (high - low) * 0.35 && value <= low + (high - low) * 0.6),
   }
 }
 
-function GlyphErosion({ src, trigger }) {
+function GlyphErosion({ src, groundSrc, trigger }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -95,8 +74,12 @@ function GlyphErosion({ src, trigger }) {
     const host = trigger.current
     const context = canvas.getContext('2d')
     const image = new Image()
-    const state = { active: false, time: 0, amount: 0, shown: 0, running: false, ready: false }
+    const groundImage = new Image()
+    const pointer = { x: 0, y: 0, inside: false }
     let grid = null
+    let heat = null
+    let time = 0
+    let running = false
 
     const layout = () => {
       if (!image.naturalWidth) return
@@ -109,82 +92,94 @@ function GlyphErosion({ src, trigger }) {
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
-      grid = { ...sampleCells(image, columns, rows, width, rows * cell), cell, width, height }
-      state.ready = true
+      grid = { ...sampleCells(image, columns, rows, width, rows * cell), columns, rows, cell, width, height }
+      heat = new Float32Array(columns * rows)
     }
 
-    const draw = () => {
-      const { cells, ground, ink, cell, width, height } = grid
-      const t = state.time
-      // Erosion breathes in and out over a cycle, scaled by how far the hover has eased in.
-      const erosion = (0.5 - 0.5 * Math.cos((t / CYCLE) * Math.PI * 2)) * state.amount
-      const threshold = -0.05 + erosion * 0.6
-      const beat = Math.floor(t * 7)
-      const gap = Math.max(0.6, cell * 0.08)
-
-      context.globalAlpha = 1
-      context.fillStyle = ground
-      context.fillRect(0, 0, width, height)
-      context.font = `600 ${Math.round(cell * 1.02)}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`
-      context.textAlign = 'center'
-      context.textBaseline = 'middle'
-
-      for (const { x, y, shade, seed } of cells) {
-        const value = field(x, y, t)
-        const left = x * cell
-        const top = y * cell
-        const alpha = 0.82 + shade * 0.18
-
-        if (value >= threshold + EDGE) {
-          context.globalAlpha = alpha
-          context.fillStyle = `rgb(${ink.join(',')})`
-          context.fillRect(left + gap / 2, top + gap / 2, cell - gap, cell - gap)
-        } else if (value >= threshold || (value >= threshold - DUST && seed < 0.35)) {
-          context.globalAlpha = 1
-          context.fillStyle = `rgb(${ink.join(',')})`
-          context.fillText(GLYPHS[Math.floor(hash(x, y, beat) * GLYPHS.length)], left + cell / 2, top + cell / 2 + cell * 0.04)
+    // Warms the cells around the pointer; the warmth fades on its own once the pointer leaves the spot.
+    const warm = () => {
+      const { columns, rows, cell } = grid
+      const reach = RADIUS / cell
+      const cx = pointer.x / cell
+      const cy = pointer.y / cell
+      for (let y = Math.max(0, Math.floor(cy - reach)); y <= Math.min(rows - 1, Math.ceil(cy + reach)); y += 1) {
+        for (let x = Math.max(0, Math.floor(cx - reach)); x <= Math.min(columns - 1, Math.ceil(cx + reach)); x += 1) {
+          const distance = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / reach
+          if (distance >= 1) continue
+          const value = smooth(1 - distance)
+          const index = y * columns + x
+          if (value > heat[index]) heat[index] = value
         }
       }
     }
 
+    const draw = () => {
+      const { cells, cover, ground, ink, dim, cell, width, height } = grid
+      const backdrop = groundImage.complete && groundImage.naturalWidth ? groundImage : null
+      const beat = Math.floor(time * 7)
+      context.clearRect(0, 0, width, height)
+      context.font = `600 ${Math.round(cell * 1.02)}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`
+      context.textAlign = 'center'
+      context.textBaseline = 'middle'
+
+      for (const { index, x, y, seed, icon } of cells) {
+        const warmth = heat[index]
+        if (warmth < 0.02) continue
+        // Each cell has its own fixed threshold, so the edge is speckled rather than a smooth, drifting blob.
+        if (warmth < 0.25 + seed * 0.6) continue
+
+        const left = x * cell
+        const top = y * cell
+        // Overlap neighbours by half a pixel so no seams show between eaten cells.
+        if (backdrop) {
+          const size = (cell + 1) / cover.scale
+          context.drawImage(backdrop, cover.sx + (left - 0.5) / cover.scale, cover.sy + (top - 0.5) / cover.scale, size, size, left - 0.5, top - 0.5, cell + 1, cell + 1)
+        } else {
+          context.fillStyle = ground
+          context.fillRect(left - 0.5, top - 0.5, cell + 1, cell + 1)
+        }
+        context.fillStyle = icon ? ink : dim
+        context.fillText(GLYPHS[Math.floor(hash(x, y, beat) * GLYPHS.length)], left + cell / 2, top + cell / 2 + cell * 0.04)
+      }
+    }
+
     const tick = (_, deltaMs) => {
+      if (!grid) return
       const delta = Math.min(0.05, deltaMs / 1000)
-      if (state.active) {
-        state.shown = Math.min(1, state.shown + delta / FADE_IN)
-        state.amount = Math.min(1, state.amount + delta / SETTLE)
-      } else {
-        state.amount = Math.max(0, state.amount - delta / SETTLE)
-        if (state.amount === 0) state.shown = Math.max(0, state.shown - delta / FADE_IN)
+      time += delta
+      let warmCells = 0
+      for (let i = 0; i < heat.length; i += 1) {
+        if (heat[i] > 0) {
+          heat[i] = Math.max(0, heat[i] - delta / RECOVER)
+          if (heat[i] > 0) warmCells += 1
+        }
       }
-      state.time += delta
-      canvas.style.opacity = String(state.shown)
-      if (state.ready && state.shown > 0) draw()
+      if (pointer.inside) warm()
+      draw()
 
-      if (!state.active && state.shown === 0) {
+      if (!pointer.inside && warmCells === 0) {
+        context.clearRect(0, 0, grid.width, grid.height)
         gsap.ticker.remove(tick)
-        state.running = false
-        state.time = 0
+        running = false
       }
     }
 
-    const start = () => {
-      state.active = true
-      if (!state.running) {
-        state.running = true
-        gsap.ticker.add(tick)
-      }
+    const run = () => {
+      if (running || !grid) return
+      running = true
+      gsap.ticker.add(tick)
     }
-    const stop = () => {
-      state.active = false
+    const aim = (event) => {
+      const rect = canvas.getBoundingClientRect()
+      pointer.x = event.clientX - rect.left
+      pointer.y = event.clientY - rect.top
+      pointer.inside = true
+      run()
     }
-    // Mouse: while the pointer is over the band. Touch: a tap turns it on or off.
-    const onEnter = (event) => event.pointerType === 'mouse' && start()
-    const onLeave = (event) => event.pointerType === 'mouse' && stop()
-    const onDown = (event) => {
-      if (event.pointerType === 'mouse') return
-      if (state.active) stop()
-      else start()
+    const leave = () => {
+      pointer.inside = false
     }
+    const lift = (event) => event.pointerType !== 'mouse' && leave()
 
     const observer = new ResizeObserver(layout)
     image.onload = () => {
@@ -192,20 +187,26 @@ function GlyphErosion({ src, trigger }) {
       observer.observe(canvas)
     }
     image.src = src
-    host.addEventListener('pointerenter', onEnter)
-    host.addEventListener('pointerleave', onLeave)
-    host.addEventListener('pointerdown', onDown)
+    if (groundSrc) groundImage.src = groundSrc
+    // Mouse and pen follow the pointer; a touch erodes where the finger lands and moves.
+    host.addEventListener('pointermove', aim)
+    host.addEventListener('pointerdown', aim)
+    host.addEventListener('pointerleave', leave)
+    host.addEventListener('pointerup', lift)
+    host.addEventListener('pointercancel', leave)
 
     return () => {
       observer.disconnect()
       gsap.ticker.remove(tick)
-      host.removeEventListener('pointerenter', onEnter)
-      host.removeEventListener('pointerleave', onLeave)
-      host.removeEventListener('pointerdown', onDown)
+      host.removeEventListener('pointermove', aim)
+      host.removeEventListener('pointerdown', aim)
+      host.removeEventListener('pointerleave', leave)
+      host.removeEventListener('pointerup', lift)
+      host.removeEventListener('pointercancel', leave)
     }
-  }, [src, trigger])
+  }, [src, groundSrc, trigger])
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[100.19%] w-full opacity-0" />
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[100.19%] w-full" />
 }
 
 export default GlyphErosion

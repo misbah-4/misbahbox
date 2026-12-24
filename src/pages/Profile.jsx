@@ -74,9 +74,10 @@ function Hero() {
   )
 }
 
-// Figma's stacked card. It grows in and pushes the two lines apart.
-const INTRO_SRC = `${P}/intro-card.webp`
+// The five intro photos, in order. The card flips through them; the last one, the portrait, is its resting state.
+const INTRO_IMAGES = [2, 3, 4, 5, 1].map((n) => `${P}/intro-${n}.webp`)
 const INTRO_GROW = 1.1
+const INTRO_FLIP_BEAT = 0.35
 const INTRO_TEXT_GAP = 12
 
 function Intro() {
@@ -90,6 +91,22 @@ function Intro() {
       const card = scope.current.querySelector('[data-intro-card]')
       const heading = scope.current.querySelector('h1')
       const text = scope.current.querySelector('p')
+      const layers = gsap.utils.toArray('img', card)
+      const show = (active) => layers.forEach((layer, index) => {
+        layer.style.visibility = index === active ? 'visible' : 'hidden'
+      })
+      const flipThroughImages = (vars) => {
+        const steps = { index: 0 }
+
+        return gsap.to(steps, {
+          index: layers.length,
+          duration: layers.length * INTRO_FLIP_BEAT,
+          ease: `steps(${layers.length})`,
+          repeat: -1,
+          onUpdate: () => show(Math.floor(steps.index) % layers.length),
+          ...vars,
+        })
+      }
       const media = gsap.matchMedia()
 
       // Desktop: the words start together and the growing card pushes them apart.
@@ -106,6 +123,22 @@ function Intro() {
         )
 
         const middle = card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2
+        const steps = { index: 0 }
+        const flip = flipThroughImages({ paused: true })
+        let inView = true
+        let grown = false
+        // Watch the section, not the card: the card rides in the scrolling content, which would offset its range.
+        const viewport = ScrollTrigger.create({
+          trigger: scope.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: (self) => {
+            inView = self.isActive
+            if (grown) flip.paused(!inView)
+          },
+        })
+
+        show(0)
         gsap.set(card, { scale: 0 })
         gsap.set(heading, { x: middle - INTRO_TEXT_GAP - heading.getBoundingClientRect().right })
         gsap.set(text, { x: middle + INTRO_TEXT_GAP - text.getBoundingClientRect().left })
@@ -114,9 +147,25 @@ function Intro() {
           .timeline({ scrollTrigger: { trigger: scope.current, start: 'center 70%', once: true } })
           .to(card, { scale: 1, duration: INTRO_GROW, ease: 'power3.inOut' }, 0)
           .to([heading, text], { x: 0, duration: INTRO_GROW, ease: 'power3.inOut' }, 0)
+          .to(steps, {
+            index: layers.length - 1,
+            duration: INTRO_GROW,
+            ease: `steps(${layers.length - 1})`,
+            onUpdate: () => show(Math.round(steps.index)),
+          }, 0)
+          .call(() => {
+            grown = true
+            flip.paused(!inView)
+          })
+
+        return () => {
+          viewport.kill()
+          flip.kill()
+          show(layers.length - 1)
+        }
       })
 
-      // Phones: the three pieces rise in together.
+      // Phones: the card keeps its size and cuts through the images while in view.
       media.add('(max-width: 767.98px)', () => {
         gsap.from([heading, card, text], {
           autoAlpha: 0,
@@ -126,6 +175,12 @@ function Intro() {
           stagger: 0.08,
           scrollTrigger: { trigger: scope.current, start: 'top 80%', once: true },
         })
+
+        flipThroughImages({
+          scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', toggleActions: 'play pause resume pause' },
+        })
+
+        return () => show(layers.length - 1)
       })
 
       return () => media.revert()
@@ -139,7 +194,11 @@ function Intro() {
         <h1 className="text-h1 font-medium leading-[1.28] tracking-[0.16px] md:absolute md:left-[calc(var(--u)*256)] md:top-[calc(var(--u)*302)] md:whitespace-nowrap md:text-[calc(var(--u)*48)]">
           Hi, I’m <em className="font-normal">Misbah</em>
         </h1>
-        <img data-intro-card src={INTRO_SRC} alt="" width="295" height="347" className="relative h-64.75 w-55 rounded-[2.5px] object-cover md:absolute md:left-[calc(var(--u)*600)] md:top-[calc(var(--u)*176)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]" />
+        <div data-intro-card role="img" aria-label="Portfolio page preview" className="relative h-64.75 w-55 overflow-hidden rounded-[2.5px] md:absolute md:left-[calc(var(--u)*600)] md:top-[calc(var(--u)*176)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]">
+          {INTRO_IMAGES.map((src, index) => (
+            <img key={src} src={src} alt="" className={`absolute inset-0 size-full object-cover ${index === INTRO_IMAGES.length - 1 ? '' : 'invisible'}`} />
+          ))}
+        </div>
         <p className="max-w-80 text-center text-lead leading-[1.3] md:max-w-96.5 md:leading-[1.2] tracking-[0.01em] text-[#f5f5f5] md:absolute md:left-[calc(var(--u)*959)] md:top-[calc(var(--u)*289)] md:w-[calc(var(--u)*386)] md:max-w-none md:text-left md:text-[calc(var(--u)*28)]">
           I’m a product designer and developer. I turn early ideas into products people find easy to use.
         </p>
@@ -457,7 +516,7 @@ function LogoGrid({ rows, phoneColumns = 3 }) {
 
 function Collaboration() {
   return (
-    <section className="bg-void px-page pt-16 text-white max-md:relative max-md:z-30 lg:pt-20">
+    <section className="bg-void px-page pt-24 text-white max-md:relative max-md:z-30 md:pt-30 lg:pt-40">
       <div data-reveal className="flex justify-center">
         {[1, 2, 3, 4].map((n) => (
           <img loading="lazy" decoding="async" key={n} src={`${P}/avatar-${n}.webp`} alt="" width="59" height="59" className="-ml-1.5 size-9 first:ml-0 md:-ml-2 md:size-12" />
@@ -499,13 +558,14 @@ function Journey() {
 
 function Community() {
   return (
-    <section className="bg-void px-page pb-20 pt-24 text-white max-md:relative max-md:z-30 lg:pb-44.5 lg:pt-79">
-      {/* Figma's "image 93": 240 x 97.5, exported at 2x. Smaller on phones. */}
-      <img data-reveal loading="lazy" src={`${P}/community-stickers.webp`} alt="" width="240" height="97.5" className="mx-auto block h-auto w-33 md:w-[240px]" />
-      <h2 data-reveal className="mx-auto mt-8 max-w-103.25 text-center text-body-lg tracking-[-0.01em] lg:mt-15">
+    // Desktop spacing is Figma's, in px: 128 above the stickers ("image 94", 165 x 67), 32 to the line and 187 below
+    // the logos to the green band. The line to logos gap matches Teams I’ve worked with.
+    <section className="bg-void px-page pb-20 pt-24 text-white max-md:relative max-md:z-30 lg:pb-[187px] lg:pt-[128px]">
+      <img data-reveal loading="lazy" src={`${P}/community-stickers.webp`} alt="" width="165" height="67" className="mx-auto block h-auto w-28 md:w-[165px]" />
+      <h2 data-reveal className="mx-auto mt-8 max-w-103.25 text-center text-body-lg tracking-[-0.01em] lg:mt-[32px]">
         Communities I’ve built with
       </h2>
-      <div data-reveal className="mt-10 lg:mt-27.75">
+      <div data-reveal className="mt-10 lg:mt-16">
         <LogoGrid rows={[communityLogos]} phoneColumns={2} />
       </div>
     </section>
@@ -514,9 +574,10 @@ function Community() {
 
 const HOBBIES_ALT = 'Things I enjoy outside design: a game controller, a potion bottle, a puzzle piece, a ring and a football boot, drawn in green dots'
 
-// The green band from Figma: the dotted drawing darkens the green, then a soft light wash and a colour burn layer sit on top.
+// The green band from Figma: the dotted drawing darkens the green, with a soft light wash on top. The wave stripes are left out on purpose;
+// the ground is an unlit dot matrix, baked into hobbies.webp around the icons (hobbies-ground.webp is the same ground without icons).
 // The 1512 x 515 composition covers the band, so it crops at the sides instead of stretching on wide screens.
-// On hover (or a tap on touch screens) the icons break into a cell grid that erodes into 0, 1 and * and grows back.
+// Where the pointer (or a finger) is, the icons erode into 0, 1 and * and grow back once it moves on.
 function Hobbies() {
   const section = useRef(null)
 
@@ -524,13 +585,8 @@ function Hobbies() {
     <section ref={section} className="relative isolate h-[min(34.06vw,515px)] overflow-hidden bg-[#6aeb8f] max-md:z-30">
       <div className="absolute left-1/2 top-1/2 aspect-[1512/515] w-[max(100%,calc(min(34.06vw,515px)*1512/515))] -translate-x-1/2 -translate-y-1/2 bg-[#6aeb8f]">
         <img loading="lazy" src={`${P}/hobbies.webp`} alt={HOBBIES_ALT} width="2132" height="738" className="absolute inset-x-0 top-0 h-[100.19%] w-full object-cover mix-blend-darken" />
-        <GlyphErosion src={`${P}/hobbies.webp`} trigger={section} />
+        <GlyphErosion src={`${P}/hobbies.webp`} groundSrc={`${P}/hobbies-ground.webp`} trigger={section} />
         <div className="absolute inset-x-0 top-0 h-[100.19%] bg-[#108131] opacity-28 mix-blend-soft-light" />
-        <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-[156.7%] w-[132.94%] -translate-x-1/2 -translate-y-1/2 mix-blend-color-burn">
-          <div className="absolute inset-[0_-0.76%_-0.25%_-1.73%]">
-            <img loading="lazy" src={`${P}/hobbies-overlay.svg`} alt="" className="block size-full max-w-none" />
-          </div>
-        </div>
       </div>
     </section>
   )
