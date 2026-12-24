@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ArrowLink from '../components/ArrowLink.jsx'
+import BoilingHello from '../components/BoilingHello.jsx'
 import ScaledStage from '../components/ScaledStage.jsx'
-import Greeting, { GREETING_WIDTH, greetingTimeline } from '../components/Greeting.jsx'
 import Skater, { PUSH, SKATER_FRAMES, SKATER_RATIO } from '../components/Skater.jsx'
-import { moodboardLabel, selectedWorks, sideProjects, testimonials } from '../data/site.js'
+import { selectedWorks, sideProjects, testimonials } from '../data/site.js'
 import { Draggable, gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from '../lib/motion.js'
 import { armSkateSound, playPush, setRolling } from '../lib/skateSound.js'
 
@@ -14,39 +14,12 @@ const ORBIT_RADIUS = 430
 const STAGE = { width: 575, height: 337 }
 
 // The green guy rolls in from the right, pushes twice in the middle, then rolls out left.
-// Sized so the drawing (238 of each frame's 248px) stands 150px tall, the same as "Hello".
+// Once he is gone, the hand-drawn "hello" takes his place and stays.
+// Sized so the drawing (238 of each frame's 248px) stands 150px tall, close to the "hello" that follows.
 const SKATER = { width: 199, enter: 1, hold: PUSH * 2, exit: 0.9 }
 const SKATE_DURATION = SKATER.enter + SKATER.hold + SKATER.exit
 // In the reference his foot meets the ground on frame 2 of each push.
 const PUSH_FRAME = 2
-
-// Once he is gone, "Hello" unfolds and plays. Then the deck cuts through these, and he rolls back in.
-// On phones the greeting shrinks to keep the 16px page gutter.
-const GREETING_SIZE = 150
-
-const DECK = { width: 206, height: 300, beat: 0.55, enter: 0.3, exit: 0.25 }
-const DECK_CARDS = [
-  { src: 'card-5', rotate: -1.5 },
-  { src: 'card-2', rotate: 1.2 },
-  { src: 'card-6', rotate: -0.8 },
-  { src: 'card-3', rotate: 1.8 },
-  { src: 'card-4', rotate: -1.2 },
-  { src: 'card-1', rotate: 0.9 },
-]
-const DECK_DURATION = DECK.beat * DECK_CARDS.length
-const CYCLE_DURATION = SKATE_DURATION + DECK_DURATION // the greeting's length is added once it is built
-
-// Words sit across the deck's edges: dark on the page, white where they cross the images.
-function DeckLabel({ className }) {
-  const [before, after] = moodboardLabel
-
-  return (
-    <div className={`absolute inset-0 text-[14px] uppercase leading-none max-sm:text-[16px] ${className}`}>
-      <span className="absolute left-[-44px] top-1/2 -translate-y-1/2 whitespace-nowrap max-sm:left-[-66px]">{before}</span>
-      <span className="absolute left-[151px] top-1/2 -translate-y-1/2 whitespace-nowrap">{after}</span>
-    </div>
-  )
-}
 
 function Showcase() {
   const scope = useRef(null)
@@ -59,12 +32,8 @@ function Showcase() {
       const skater = scope.current.querySelector('[data-skater]')
       const strip = scope.current.querySelector('[data-skater-strip]')
       const disarm = armSkateSound()
+      const hello = scope.current.querySelector('[data-hello]')
       let lastFrame = -1
-      const deck = scope.current.querySelector('[data-deck]')
-      const deckCards = gsap.utils.toArray('[data-deck-card]')
-      const greeting = greetingTimeline(scope.current.querySelector('[data-greeting]'))
-      const greetingEnd = SKATE_DURATION + greeting.duration()
-      const cycle = CYCLE_DURATION + greeting.duration()
       // On phones the skater enters just past the screen edge instead of far outside it.
       const orbit = Math.min(ORBIT_RADIUS, (window.innerWidth / 2 + ORBIT_EDGE_MARGIN) / PHONE_STAGE_SCALE)
       let elapsed = 0
@@ -85,30 +54,14 @@ function Showcase() {
           return
         }
         elapsed += deltaTime / 1000
-        const time = elapsed % cycle
-        const deckTime = time - greetingEnd
-        greeting.time(gsap.utils.clamp(0, greeting.duration(), time - SKATE_DURATION))
-
-        if (deckTime >= 0) {
-          const current = Math.min(Math.floor(deckTime / DECK.beat), deckCards.length - 1)
-          const entering = gsap.utils.clamp(0, 1, deckTime / DECK.enter)
-          const leaving = gsap.utils.clamp(0, 1, (DECK_DURATION - deckTime) / DECK.exit)
-          const presence = gsap.parseEase('power2.out')(Math.min(entering, leaving))
-
-          deck.style.visibility = 'visible'
-          deck.style.opacity = presence
-          deck.style.transform = `scale(${0.92 + 0.08 * presence})`
-          deckCards.forEach((card, index) => {
-            card.style.zIndex = deckCards.length - ((current - index + deckCards.length) % deckCards.length)
-          })
-        } else {
-          deck.style.visibility = 'hidden'
-        }
+        const time = elapsed
 
         if (time >= SKATE_DURATION) {
-          skater.style.visibility = 'hidden'
+          gsap.ticker.remove(tick)
           setRolling(0)
-          lastFrame = -1
+          disarm()
+          skater.style.visibility = 'hidden'
+          hello.style.visibility = 'visible'
           return
         }
 
@@ -133,7 +86,6 @@ function Showcase() {
       return () => {
         gsap.ticker.remove(tick)
         disarm()
-        greeting.kill()
         trigger.kill()
       }
     },
@@ -143,42 +95,23 @@ function Showcase() {
   return (
     <div ref={scope} className="overflow-x-clip px-page pt-25.5">
       <ScaledStage width={STAGE.width} height={STAGE.height} minScale={PHONE_STAGE_SCALE}>
-        <div
-          data-skater
-          className="absolute left-1/2 top-1/2 text-ink will-change-transform"
-          style={{ width: SKATER.width, marginLeft: -SKATER.width / 2, marginTop: (-SKATER.width * SKATER_RATIO) / 2, visibility: reduced ? 'visible' : 'hidden' }}
-        >
-          <Skater className="block w-full" />
+        {!reduced && (
+          <div
+            data-skater
+            className="invisible absolute left-1/2 top-1/2 text-ink will-change-transform"
+            style={{ width: SKATER.width, marginLeft: -SKATER.width / 2, marginTop: (-SKATER.width * SKATER_RATIO) / 2 }}
+          >
+            <Skater className="block w-full" />
+          </div>
+        )}
+        {/* Figma's sizes on desktop: the lettering is 318px of the 330px drawing. The stage itself shrinks to 0.78 on phones,
+            so there the lettering lands at 200px and the caption at 16px. */}
+        <div data-hello className={`absolute inset-0 flex flex-col items-center justify-center ${reduced ? '' : 'invisible'}`}>
+          <BoilingHello className="w-[330px] max-sm:w-[266px]" />
+          <p data-hello-caption className="mt-[20px] text-[16px] leading-[1.2] text-muted max-sm:text-[20.5px]">
+            Greetings!
+          </p>
         </div>
-        {!reduced && (
-          <div
-            className="absolute top-1/2 -translate-y-1/2"
-            style={{ fontSize: `min(${GREETING_SIZE}px, calc((100vw - 32px) / ${PHONE_STAGE_SCALE * GREETING_WIDTH}))`, left: `calc(50% - ${GREETING_WIDTH / 2}em)` }}
-          >
-            <Greeting className="invisible" />
-          </div>
-        )}
-        {!reduced && (
-          <div
-            data-deck
-            aria-hidden="true"
-            className="absolute left-1/2 top-1/2 invisible will-change-transform"
-            style={{ width: DECK.width, height: DECK.height, marginLeft: -DECK.width / 2, marginTop: -DECK.height / 2 }}
-          >
-            <DeckLabel className="z-0 text-ink" />
-            {DECK_CARDS.map(({ src, rotate }) => (
-              <img
-                key={src}
-                data-deck-card
-                src={`/images/home/${src}.webp`}
-                alt=""
-                className="absolute inset-0 size-full object-cover"
-                style={{ rotate: `${rotate}deg` }}
-              />
-            ))}
-            <DeckLabel className="z-10 overflow-hidden text-white mix-blend-difference" />
-          </div>
-        )}
       </ScaledStage>
     </div>
   )

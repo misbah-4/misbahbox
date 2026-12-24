@@ -9,9 +9,6 @@ export const site = {
   ],
 }
 
-// Update these two words each time the hero moodboard changes.
-export const moodboardLabel = ['November', 'Moodboard']
-
 export const nav = [
   { label: 'Work', to: '/work' },
   { label: 'Profile', to: '/profile' },
