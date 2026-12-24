@@ -78,20 +78,21 @@ export const works = [
   { name: 'Campusx', tags: 'digital, food & drink, shopping' },
 ]
 
-// Two rows, as in Figma. Height is each logo's drawn height in Figma.
+// Two rows, as in Figma. Height is each logo's drawn height in Figma. On phones the wall is three rows of three:
+// `phoneOrder` is a logo's place in it and `phone` its [width, height] box, where the design sizes it by hand.
 export const partnerLogos = [
   [
-    { src: '/images/profile/logo-acemyx.svg', alt: 'Acemyx', height: 29.84 },
-    { src: '/images/profile/logo-campusx.svg', alt: 'CampusX', height: 29.8 },
-    { src: '/images/profile/logo-fleetkit.svg', alt: 'Fleetkit', height: 22.16 },
-    { src: '/images/profile/logo-rework.svg', alt: 'Rework', height: 29.44 },
-    { src: '/images/profile/logo-studione.svg', alt: 'Studione', height: 28.78 },
+    { src: '/images/profile/logo-acemyx.svg', alt: 'Acemyx', height: 29.84, phoneOrder: 1 },
+    { src: '/images/profile/logo-campusx.svg', alt: 'CampusX', height: 29.8, phoneOrder: 3 },
+    { src: '/images/profile/logo-fleetkit.svg', alt: 'Fleetkit', height: 22.16, phoneOrder: 6 },
+    { src: '/images/profile/logo-rework.svg', alt: 'Rework', height: 29.44, phoneOrder: 2 },
+    { src: '/images/profile/logo-studione.svg', alt: 'Studione', height: 28.78, phone: [85, 21], phoneOrder: 5 },
   ],
   [
-    { src: '/images/profile/logo-looprail.svg', alt: 'Looprail', height: 28 },
-    { src: '/images/profile/logo-mimuads.svg', alt: 'Mimuads', height: 33 },
-    { src: '/images/profile/logo-rtig.svg', alt: 'RtiG Inc.', height: 28.03 },
-    { src: '/images/profile/logo-placeam.svg', alt: 'Placeam', height: 24 },
+    { src: '/images/profile/logo-looprail.svg', alt: 'Looprail', height: 28, phoneOrder: 7 },
+    { src: '/images/profile/logo-mimuads.svg', alt: 'Mimuads', height: 33, phone: [81, 23], phoneOrder: 8 },
+    { src: '/images/profile/logo-rtig.svg', alt: 'RtiG Inc.', height: 28.03, phone: [61, 15], phoneOrder: 4 },
+    { src: '/images/profile/logo-placeam.svg', alt: 'Placeam', height: 24, phone: [63, 13], phoneOrder: 9 },
   ],
 ]
 
@@ -99,7 +100,7 @@ export const communityLogos = [
   { src: '/images/profile/logo-nacoss.svg', alt: 'NACOSS', height: 21 },
   { src: '/images/profile/logo-updates.svg', alt: 'Updates', height: 31.55 },
   { src: '/images/profile/logo-kwarabuild.svg', alt: 'KwaraBuild', height: 34.48 },
-  { src: '/images/profile/logo-cowrywise.svg', alt: 'Cowrywise', height: 32.66 },
+  { src: '/images/profile/logo-cowrywise.svg', alt: 'Cowrywise', height: 32.66, phone: [96, 17.7] },
 ]
 
 export const experience = [

@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 import ArrowLink from '../components/ArrowLink.jsx'
-import GlyphErosion from '../components/GlyphErosion.jsx'
 import { communityLogos, experience, partnerLogos } from '../data/site.js'
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from '../lib/motion.js'
 
@@ -46,7 +45,7 @@ function Hero() {
 
   return (
     <section ref={scope} className="relative mx-auto flex min-h-svh max-w-[1512px] flex-col items-center justify-center px-page pb-12 pt-19.5 lg:block lg:h-148.5 lg:min-h-0 lg:pb-0 lg:pt-50">
-      <div data-key className="relative mx-auto aspect-[1312/1199] w-[min(58vw,246px)] will-change-transform lg:w-[clamp(160px,16.27vw,246px)]">
+      <div data-key className="relative mx-auto aspect-[1312/1199] w-[min(51.8vw,246px)] will-change-transform lg:w-[clamp(160px,16.27vw,246px)]">
         <div data-key-press className="relative size-full origin-bottom">
           <img src={KEY_SRC} alt="Keyboard key" width="246" height="225" className="block size-full" />
           {/* The light band only shows on the key itself, with a faint colour split at its edges like the glass had. */}
@@ -190,16 +189,17 @@ function Intro() {
 
   return (
     <section ref={scope} className="@container relative z-10 overflow-hidden bg-night text-white">
-      <div data-intro-content className="relative mx-auto flex max-w-[1512px] flex-col items-center gap-8 px-page py-20 [--u:min(100cqw/1512,0.8px)] md:block md:h-[calc(var(--u)*760)] md:p-0">
-        <h1 className="text-h1 font-medium leading-[1.28] tracking-[0.16px] md:absolute md:left-[calc(var(--u)*256)] md:top-[calc(var(--u)*302)] md:whitespace-nowrap md:text-[calc(var(--u)*48)]">
+      {/* --u scales the 1512 composition down to 0.8; --shift hands the width left over to its left side, as in Figma. */}
+      <div data-intro-content className="relative mx-auto flex max-w-[1512px] flex-col items-center gap-8 px-page pb-[134px] pt-20 [--shift:calc((100%-var(--u)*1512)*0.5827)] [--u:min(100cqw/1512,0.8px)] md:block md:h-[calc(var(--u)*760)] md:p-0">
+        <h1 className="text-h1 font-medium leading-[1.28] tracking-[0.16px] md:absolute md:left-[calc(var(--u)*256+var(--shift))] md:top-[calc(var(--u)*312)] md:whitespace-nowrap md:text-[calc(var(--u)*48)]">
           Hi, I’m <em className="font-normal">Misbah</em>
         </h1>
-        <div data-intro-card role="img" aria-label="Portfolio page preview" className="relative h-64.75 w-55 overflow-hidden rounded-[2.5px] md:absolute md:left-[calc(var(--u)*600)] md:top-[calc(var(--u)*176)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]">
+        <div data-intro-card role="img" aria-label="Portfolio page preview" className="relative h-[205px] w-[174px] overflow-hidden rounded-[2.5px] md:absolute md:left-[calc(var(--u)*600+var(--shift))] md:top-[calc(var(--u)*186)] md:h-[calc(var(--u)*347)] md:w-[calc(var(--u)*295)]">
           {INTRO_IMAGES.map((src, index) => (
             <img key={src} src={src} alt="" className={`absolute inset-0 size-full object-cover ${index === INTRO_IMAGES.length - 1 ? '' : 'invisible'}`} />
           ))}
         </div>
-        <p className="max-w-80 text-center text-lead leading-[1.3] md:max-w-96.5 md:leading-[1.2] tracking-[0.01em] text-[#f5f5f5] md:absolute md:left-[calc(var(--u)*959)] md:top-[calc(var(--u)*289)] md:w-[calc(var(--u)*386)] md:max-w-none md:text-left md:text-[calc(var(--u)*28)]">
+        <p className="max-w-80 text-center text-lead leading-[1.3] md:max-w-96.5 md:leading-[1.2] tracking-[0.01em] text-[#f5f5f5] md:absolute md:left-[calc(var(--u)*959+var(--shift))] md:top-[calc(var(--u)*299)] md:w-[calc(var(--u)*386)] md:max-w-none md:text-left md:text-[calc(var(--u)*28)]">
           I’m a product designer and developer. I turn early ideas into products people find easy to use.
         </p>
       </div>
@@ -468,10 +468,10 @@ function Philosophy() {
     { scope },
   )
 
-  // On phones Philosophy rises over the pinned Focus line. It overlaps Focus by a full screen; Collaboration
-  // and Community follow it above Focus too, so the line stays pinned until they have covered the whole screen.
+  // On phones Philosophy rises over the pinned Focus line. It overlaps Focus by a full screen; Journey,
+  // Collaboration and Community follow it above Focus too, so the line stays pinned until they have covered the whole screen.
   return (
-    <section ref={scope} className="flex flex-col items-center px-4 py-26 max-md:relative max-md:z-30 max-md:bg-page max-md:motion-safe:-mt-[100svh] md:px-page md:py-24 lg:h-158.25 lg:py-0 lg:pt-50.25">
+    <section ref={scope} className="flex flex-col items-center px-4 py-30 max-md:relative max-md:z-30 max-md:bg-page max-md:motion-safe:-mt-[100svh] md:px-page md:py-24 lg:h-158.25 lg:py-0 lg:pt-50.25">
       <p data-reveal data-philosophy className="w-full max-w-[15.48em] text-center text-[20px] md:text-h1 md:-translate-x-[8.5px] leading-[1.53] tracking-normal text-fg">
         Everything I make starts with{' '}
         <br className="max-sm:hidden" />
@@ -491,22 +491,32 @@ function Philosophy() {
 }
 
 // Logo sizes follow gsap.com's brand wall: on desktop each logo is 0.75x its Figma size (about 80 to 130px wide,
-// like GSAP's) with wide gaps; on phones they sit in a grid and each fits a 70px-wide cell, as GSAP's do.
+// like GSAP's) with wide gaps. On phones a logo fits a 70px-wide box unless its data gives it a `phone` box, and
+// `phoneOrder` rearranges the wall into rows of three. 214px is the widest phone row without its two gaps.
+const PHONE_LAYOUTS = {
+  rows: 'flex flex-wrap justify-center gap-x-[min(49px,calc((100%-214px)/2))]',
+  pairs: 'grid grid-cols-2 justify-items-center gap-x-6',
+}
 
-function LogoGrid({ rows, phoneColumns = 3 }) {
-  const columns = phoneColumns === 2 ? 'grid-cols-2' : 'grid-cols-3'
+function LogoGrid({ rows, phoneLayout = 'rows' }) {
   return (
-    <div className={`mx-auto grid max-w-85 ${columns} items-center justify-items-center gap-x-6 gap-y-8 md:flex md:max-w-none md:flex-wrap md:justify-center md:gap-x-20 md:gap-y-10`}>
+    <div className={`mx-auto max-w-85 items-center gap-y-8 ${PHONE_LAYOUTS[phoneLayout]} md:flex md:max-w-none md:flex-wrap md:justify-center md:gap-x-20 md:gap-y-10`}>
       {rows.map((row, index) => [
         index > 0 && <span key={`break-${index}`} aria-hidden="true" className="hidden md:block md:basis-full" />,
-        ...row.map(({ src, alt, height }) => (
+        ...row.map(({ src, alt, height, phone, phoneOrder }) => (
           <img
             key={alt}
             loading="lazy"
             src={src}
             alt={alt}
-            style={{ '--logo-h': `${height}px` }}
-            className="h-[calc(var(--logo-h)*0.6)] w-auto max-w-[70px] object-contain md:h-[calc(var(--logo-h)*0.75)] md:max-w-none"
+            style={{
+              '--logo-h': `${height}px`,
+              '--phone-w': phone ? `${phone[0]}px` : 'auto',
+              '--phone-h': phone ? `${phone[1]}px` : `${height * 0.6}px`,
+              '--phone-max': phone ? 'none' : '70px',
+              '--phone-order': phoneOrder ?? 0,
+            }}
+            className="order-(--phone-order) h-(--phone-h) w-(--phone-w) max-w-(--phone-max) object-contain md:order-none md:h-[calc(var(--logo-h)*0.75)] md:w-auto md:max-w-none"
           />
         )),
       ])}
@@ -525,7 +535,7 @@ function Collaboration() {
       <p data-reveal className="mx-auto mt-6 max-w-103.25 text-center text-body-lg tracking-[-0.01em] md:mt-7">
         Teams I’ve worked with
       </p>
-      <div data-reveal className="mt-10 lg:mt-16">
+      <div data-reveal className="mt-13 md:mt-10 lg:mt-16">
         <LogoGrid rows={partnerLogos} />
       </div>
     </section>
@@ -537,11 +547,11 @@ const BOOKS_ALT = 'A row of books: DIY, Principles of Design, 2021–2026, About
 // The book stack, then the roles, newest first.
 function Journey() {
   return (
-    <section className="bg-void px-page pt-16 text-white max-md:relative max-md:z-30 lg:pt-45">
-      <img data-reveal loading="lazy" src={`${P}/books.svg`} alt={BOOKS_ALT} width="320" height="247" className="mx-auto block w-44 md:w-80 lg:w-[320px] lg:translate-x-[8px]" />
+    <section className="bg-void px-page pt-16 text-white max-md:relative max-md:z-30 lg:pt-[154.5px]">
+      <img data-reveal loading="lazy" src={`${P}/books.svg`} alt={BOOKS_ALT} width="320" height="247" className="mx-auto block w-[170px] md:w-[235px] lg:w-[294px] lg:-translate-x-[5px]" />
       <h2 className="sr-only">Experience</h2>
       {/* Same scale as Home's side projects: body-lg at 1.4 leading, 1px dividers with my-3.25 around them. */}
-      <ul className="mx-auto mt-12 max-w-293 divide-y divide-[#272727] lg:mt-20">
+      <ul className="mx-auto mt-22 max-w-293 divide-y divide-[#272727] lg:mt-[121.5px]">
         {experience.map(({ role, company, date, current }) => (
           <li data-reveal key={role} className="flex items-start justify-between gap-6 py-3.25 text-body-lg leading-[1.4] first:pt-0 last:pb-0">
             <div className="flex flex-col">
@@ -558,35 +568,14 @@ function Journey() {
 
 function Community() {
   return (
-    // Desktop spacing is Figma's, in px: 128 above the stickers ("image 94", 165 x 67), 32 to the line and 187 below
-    // the logos to the green band. The line to logos gap matches Teams I’ve worked with.
-    <section className="bg-void px-page pb-20 pt-24 text-white max-md:relative max-md:z-30 lg:pb-[187px] lg:pt-[128px]">
-      <img data-reveal loading="lazy" src={`${P}/community-stickers.webp`} alt="" width="165" height="67" className="mx-auto block h-auto w-28 md:w-[165px]" />
-      <h2 data-reveal className="mx-auto mt-8 max-w-103.25 text-center text-body-lg tracking-[-0.01em] lg:mt-[32px]">
+    // Desktop spacing is Figma's, in px: 96 above the line and 187 below the logos, where the page ends.
+    // The line to logos gap matches Teams I’ve worked with.
+    <section className="bg-void px-page pb-20 pt-16 text-white max-md:relative max-md:z-30 md:pt-24 lg:pb-[187px] lg:pt-[96px]">
+      <h2 data-reveal className="mx-auto max-w-103.25 text-center text-body-lg tracking-[-0.01em]">
         Communities I’ve built with
       </h2>
       <div data-reveal className="mt-10 lg:mt-16">
-        <LogoGrid rows={[communityLogos]} phoneColumns={2} />
-      </div>
-    </section>
-  )
-}
-
-const HOBBIES_ALT = 'Things I enjoy outside design: a game controller, a potion bottle, a puzzle piece, a ring and a football boot, drawn in green dots'
-
-// The green band from Figma: the dotted drawing darkens the green, with a soft light wash on top. The wave stripes are left out on purpose;
-// the ground is an unlit dot matrix, baked into hobbies.webp around the icons (hobbies-ground.webp is the same ground without icons).
-// The 1512 x 515 composition covers the band, so it crops at the sides instead of stretching on wide screens.
-// Where the pointer (or a finger) is, the icons erode into 0, 1 and * and grow back once it moves on.
-function Hobbies() {
-  const section = useRef(null)
-
-  return (
-    <section ref={section} className="relative isolate h-[min(34.06vw,515px)] overflow-hidden bg-[#6aeb8f] max-md:z-30">
-      <div className="absolute left-1/2 top-1/2 aspect-[1512/515] w-[max(100%,calc(min(34.06vw,515px)*1512/515))] -translate-x-1/2 -translate-y-1/2 bg-[#6aeb8f]">
-        <img loading="lazy" src={`${P}/hobbies.webp`} alt={HOBBIES_ALT} width="2132" height="738" className="absolute inset-x-0 top-0 h-[100.19%] w-full object-cover mix-blend-darken" />
-        <GlyphErosion src={`${P}/hobbies.webp`} groundSrc={`${P}/hobbies-ground.webp`} trigger={section} />
-        <div className="absolute inset-x-0 top-0 h-[100.19%] bg-[#108131] opacity-28 mix-blend-soft-light" />
+        <LogoGrid rows={[communityLogos]} phoneLayout="pairs" />
       </div>
     </section>
   )
@@ -601,10 +590,9 @@ function Profile() {
         <Focus />
       </div>
       <Philosophy />
-      <Collaboration />
       <Journey />
+      <Collaboration />
       <Community />
-      <Hobbies />
     </>
   )
 }
