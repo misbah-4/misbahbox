@@ -431,42 +431,43 @@ function Philosophy() {
   )
 }
 
-function LogoBox({ box, children }) {
-  return (
-    <div className="flex h-18 items-center justify-center lg:h-25 lg:w-[var(--box)]" style={{ '--box': `${box}px` }}>
-      {children}
-    </div>
-  )
-}
+// Logo sizes follow gsap.com's brand wall: on desktop each logo is 0.75x its Figma size (about 80 to 130px wide,
+// like GSAP's) with wide gaps; on phones they sit in a grid and each fits a 70px-wide cell, as GSAP's do.
 
-// Every logo keeps its file proportions and scales by the same amount, so they read as one set.
-function LogoRow({ logos, gap = 'lg:gap-x-10' }) {
+function LogoGrid({ rows, phoneColumns = 3 }) {
+  const columns = phoneColumns === 2 ? 'grid-cols-2' : 'grid-cols-3'
   return (
-    <div className={`mx-auto flex flex-wrap items-center justify-center gap-x-8 ${gap}`}>
-      {logos.map(({ src, alt, height, box }) => (
-        <LogoBox key={alt} box={box}>
-          <img loading="lazy" src={src} alt={alt} style={{ '--logo-h': `${height}px` }} className="h-[calc(var(--logo-h)*0.7)] w-auto max-w-none lg:h-(--logo-h)" />
-        </LogoBox>
-      ))}
+    <div className={`mx-auto grid max-w-85 ${columns} items-center justify-items-center gap-x-6 gap-y-8 md:flex md:max-w-none md:flex-wrap md:justify-center md:gap-x-20 md:gap-y-10`}>
+      {rows.map((row, index) => [
+        index > 0 && <span key={`break-${index}`} aria-hidden="true" className="hidden md:block md:basis-full" />,
+        ...row.map(({ src, alt, height }) => (
+          <img
+            key={alt}
+            loading="lazy"
+            src={src}
+            alt={alt}
+            style={{ '--logo-h': `${height}px` }}
+            className="h-[calc(var(--logo-h)*0.6)] w-auto max-w-[70px] object-contain md:h-[calc(var(--logo-h)*0.75)] md:max-w-none"
+          />
+        )),
+      ])}
     </div>
   )
 }
 
 function Collaboration() {
   return (
-    <section className="bg-void px-page pt-20 text-white max-md:relative max-md:z-30 lg:pt-26">
+    <section className="bg-void px-page pt-16 text-white max-md:relative max-md:z-30 lg:pt-20">
       <div data-reveal className="flex justify-center">
         {[1, 2, 3, 4].map((n) => (
-          <img loading="lazy" decoding="async" key={n} src={`${P}/avatar-${n}.webp`} alt="" width="59" height="59" className="-ml-1.5 size-11 first:ml-0 md:-ml-2 md:size-14.75" />
+          <img loading="lazy" decoding="async" key={n} src={`${P}/avatar-${n}.webp`} alt="" width="59" height="59" className="-ml-1.5 size-9 first:ml-0 md:-ml-2 md:size-12" />
         ))}
       </div>
-      <p data-reveal className="mx-auto mt-8.75 max-w-103.25 text-center text-body-lg tracking-[-0.01em]">
+      <p data-reveal className="mx-auto mt-6 max-w-103.25 text-center text-body-lg tracking-[-0.01em] md:mt-7">
         Teams I’ve worked with
       </p>
-      <div data-reveal className="mt-10 flex flex-col lg:mt-24 lg:gap-y-6">
-        {partnerLogos.map((row) => (
-          <LogoRow key={row[0].alt} logos={row} />
-        ))}
+      <div data-reveal className="mt-10 lg:mt-16">
+        <LogoGrid rows={partnerLogos} />
       </div>
     </section>
   )
@@ -477,17 +478,18 @@ const BOOKS_ALT = 'A row of books: DIY, Principles of Design, 2021–2026, About
 // The book stack, then the roles, newest first.
 function Journey() {
   return (
-    <section className="bg-void px-page pt-20 text-white max-md:relative max-md:z-30 lg:pt-73.75">
-      <img data-reveal loading="lazy" src={`${P}/books.svg`} alt={BOOKS_ALT} width="320" height="247" className="mx-auto block w-64 md:w-80 lg:w-[320px] lg:translate-x-[8px]" />
+    <section className="bg-void px-page pt-16 text-white max-md:relative max-md:z-30 lg:pt-45">
+      <img data-reveal loading="lazy" src={`${P}/books.svg`} alt={BOOKS_ALT} width="320" height="247" className="mx-auto block w-44 md:w-80 lg:w-[320px] lg:translate-x-[8px]" />
       <h2 className="sr-only">Experience</h2>
-      <ul className="mx-auto mt-16 max-w-293 divide-y-[1.5px] divide-[#272727] lg:mt-33.25">
+      {/* Same scale as Home's side projects: body-lg at 1.4 leading, 1px dividers with my-3.25 around them. */}
+      <ul className="mx-auto mt-12 max-w-293 divide-y divide-[#272727] lg:mt-20">
         {experience.map(({ role, company, date, current }) => (
-          <li data-reveal key={role} className="flex items-start justify-between gap-6 py-7 font-medium leading-[1.53] first:pt-0 last:pb-0">
-            <div className="flex flex-col gap-1">
-              <h3 className="text-lead">{role}</h3>
-              <p className="text-body-lg">{company}</p>
+          <li data-reveal key={role} className="flex items-start justify-between gap-6 py-3.25 text-body-lg leading-[1.4] first:pt-0 last:pb-0">
+            <div className="flex flex-col">
+              <h3 className="font-medium">{role}</h3>
+              <p>{company}</p>
             </div>
-            <p className={`shrink-0 text-body-lg uppercase ${current ? 'text-white' : 'text-[#737373]'}`}>{date}</p>
+            <p className={`shrink-0 uppercase ${current ? 'text-white' : 'text-[#737373]'}`}>{date}</p>
           </li>
         ))}
       </ul>
@@ -518,7 +520,7 @@ function Community() {
         Communities I’ve built with
       </h2>
       <div data-reveal className="mt-10 lg:mt-27.75">
-        <LogoRow logos={communityLogos} gap="lg:gap-x-6" />
+        <LogoGrid rows={[communityLogos]} phoneColumns={2} />
       </div>
     </section>
   )

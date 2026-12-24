@@ -78,28 +78,28 @@ export const works = [
   { name: 'Campusx', tags: 'digital, food & drink, shopping' },
 ]
 
-// Two rows, as in Figma. Heights are each logo's Figma height; box is its slot width.
+// Two rows, as in Figma. Height is each logo's drawn height in Figma.
 export const partnerLogos = [
   [
-    { src: '/images/profile/logo-acemyx.svg', alt: 'Acemyx', height: 29.84, box: 204 },
-    { src: '/images/profile/logo-campusx.svg', alt: 'CampusX', height: 29.8, box: 204 },
-    { src: '/images/profile/logo-fleetkit.svg', alt: 'Fleetkit', height: 22.16, box: 204 },
-    { src: '/images/profile/logo-rework.svg', alt: 'Rework', height: 29.44, box: 217 },
-    { src: '/images/profile/logo-studione.svg', alt: 'Studione', height: 28.78, box: 209.2 },
+    { src: '/images/profile/logo-acemyx.svg', alt: 'Acemyx', height: 29.84 },
+    { src: '/images/profile/logo-campusx.svg', alt: 'CampusX', height: 29.8 },
+    { src: '/images/profile/logo-fleetkit.svg', alt: 'Fleetkit', height: 22.16 },
+    { src: '/images/profile/logo-rework.svg', alt: 'Rework', height: 29.44 },
+    { src: '/images/profile/logo-studione.svg', alt: 'Studione', height: 28.78 },
   ],
   [
-    { src: '/images/profile/logo-looprail.svg', alt: 'Looprail', height: 100, box: 217 },
-    { src: '/images/profile/logo-mimuads.svg', alt: 'Mimuads', height: 33, box: 204 },
-    { src: '/images/profile/logo-rtig.svg', alt: 'RtiG Inc.', height: 28.03, box: 204 },
-    { src: '/images/profile/logo-placeam.svg', alt: 'Placeam', height: 24, box: 204 },
+    { src: '/images/profile/logo-looprail.svg', alt: 'Looprail', height: 28 },
+    { src: '/images/profile/logo-mimuads.svg', alt: 'Mimuads', height: 33 },
+    { src: '/images/profile/logo-rtig.svg', alt: 'RtiG Inc.', height: 28.03 },
+    { src: '/images/profile/logo-placeam.svg', alt: 'Placeam', height: 24 },
   ],
 ]
 
 export const communityLogos = [
-  { src: '/images/profile/logo-nacoss.svg', alt: 'NACOSS', height: 21, box: 204 },
-  { src: '/images/profile/logo-updates.svg', alt: 'Updates', height: 100, box: 217 },
-  { src: '/images/profile/logo-kwarabuild.svg', alt: 'KwaraBuild', height: 34.48, box: 204 },
-  { src: '/images/profile/logo-cowrywise.svg', alt: 'Cowrywise', height: 32.66, box: 204 },
+  { src: '/images/profile/logo-nacoss.svg', alt: 'NACOSS', height: 21 },
+  { src: '/images/profile/logo-updates.svg', alt: 'Updates', height: 31.55 },
+  { src: '/images/profile/logo-kwarabuild.svg', alt: 'KwaraBuild', height: 34.48 },
+  { src: '/images/profile/logo-cowrywise.svg', alt: 'Cowrywise', height: 32.66 },
 ]
 
 export const experience = [
