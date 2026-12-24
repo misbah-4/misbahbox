@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import ArrowLink from '../components/ArrowLink.jsx'
-import ScaledStage from '../components/ScaledStage.jsx'
+import GlyphErosion from '../components/GlyphErosion.jsx'
 import { communityLogos, experience, partnerLogos } from '../data/site.js'
 import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from '../lib/motion.js'
 
@@ -497,25 +497,11 @@ function Journey() {
   )
 }
 
-// Figma's three stickers in their 240 x 97 group; two turn inside boxes sized for the turn.
-const COMMUNITY_STICKERS = [
-  { src: 'community-1.svg', left: 163.744, top: 14.85, width: 75.947, height: 67.959 },
-  { src: 'community-2.svg', left: 0, top: 12.27, width: 92.614, height: 83.931, art: [85.434, 75.726], rotate: -5.77 },
-  { src: 'community-3.svg', left: 77.2, top: 0, width: 87.836, height: 97.149, art: [80.54, 90.741], rotate: 4.79 },
-]
-
 function Community() {
   return (
     <section className="bg-void px-page pb-20 pt-24 text-white max-md:relative max-md:z-30 lg:pb-44.5 lg:pt-79">
-      <div data-reveal aria-hidden="true" className="mx-auto w-48 md:w-[240px]">
-        <ScaledStage width={239.696} height={97.149}>
-          {COMMUNITY_STICKERS.map(({ src, left, top, width, height, art, rotate }) => (
-            <div key={src} className="absolute flex items-center justify-center" style={{ left, top, width, height }}>
-              <img src={`${P}/${src}`} alt="" width={art ? art[0] : width} height={art ? art[1] : height} className="block max-w-none" style={rotate ? { rotate: `${rotate}deg` } : undefined} />
-            </div>
-          ))}
-        </ScaledStage>
-      </div>
+      {/* Figma's "image 93": 240 x 97.5, exported at 2x. Smaller on phones. */}
+      <img data-reveal loading="lazy" src={`${P}/community-stickers.webp`} alt="" width="240" height="97.5" className="mx-auto block h-auto w-33 md:w-[240px]" />
       <h2 data-reveal className="mx-auto mt-8 max-w-103.25 text-center text-body-lg tracking-[-0.01em] lg:mt-15">
         Communities I’ve built with
       </h2>
@@ -530,11 +516,15 @@ const HOBBIES_ALT = 'Things I enjoy outside design: a game controller, a potion 
 
 // The green band from Figma: the dotted drawing darkens the green, then a soft light wash and a colour burn layer sit on top.
 // The 1512 x 515 composition covers the band, so it crops at the sides instead of stretching on wide screens.
+// On hover (or a tap on touch screens) the icons break into a cell grid that erodes into 0, 1 and * and grows back.
 function Hobbies() {
+  const section = useRef(null)
+
   return (
-    <section className="relative isolate h-[min(34.06vw,515px)] overflow-hidden bg-[#6aeb8f] max-md:z-30">
+    <section ref={section} className="relative isolate h-[min(34.06vw,515px)] overflow-hidden bg-[#6aeb8f] max-md:z-30">
       <div className="absolute left-1/2 top-1/2 aspect-[1512/515] w-[max(100%,calc(min(34.06vw,515px)*1512/515))] -translate-x-1/2 -translate-y-1/2 bg-[#6aeb8f]">
         <img loading="lazy" src={`${P}/hobbies.webp`} alt={HOBBIES_ALT} width="2132" height="738" className="absolute inset-x-0 top-0 h-[100.19%] w-full object-cover mix-blend-darken" />
+        <GlyphErosion src={`${P}/hobbies.webp`} trigger={section} />
         <div className="absolute inset-x-0 top-0 h-[100.19%] bg-[#108131] opacity-28 mix-blend-soft-light" />
         <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-[156.7%] w-[132.94%] -translate-x-1/2 -translate-y-1/2 mix-blend-color-burn">
           <div className="absolute inset-[0_-0.76%_-0.25%_-1.73%]">
