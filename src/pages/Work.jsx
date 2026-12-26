@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import WorkHero from '../components/WorkHero.jsx'
 import { projects } from '../data/projects.js'
 import { works } from '../data/site.js'
 
@@ -12,12 +13,11 @@ function Thumbnail({ src }) {
 function Work() {
   return (
     <div className="mx-auto max-w-[1512px] px-page">
-      <div className="pt-27.5 lg:pl-[39.9%]">
-        <div className="mx-auto flex h-50.5 w-43.5 items-center justify-center lg:mx-0">
-          <img src="/images/project/hero.svg" alt="" className="h-44.5 w-35.5 -rotate-169" />
-        </div>
+      {/* Desktop takes the Profile hero's space: same section height, and the art shares the keycap's height and centre. */}
+      <div className="pt-27.5 lg:h-148.5 lg:pt-50">
+        <WorkHero className="mx-auto h-44.5 w-35.5 lg:aspect-[206/225] lg:h-auto lg:w-[clamp(134px,13.62vw,206px)]" />
       </div>
-      <div data-reveal className="mt-10 flex items-end justify-between gap-4 lg:mt-13">
+      <div data-reveal className="mt-20 flex items-end justify-between gap-4 lg:mt-0">
         <h1 className="text-h1 font-medium leading-[1.2] tracking-[-0.01em] text-fg">Works</h1>
         <p className="text-base-lg leading-6 text-muted">(Case Studies)</p>
       </div>

@@ -10,6 +10,7 @@ const PREVIEW_FILL = 0.86
 const PHONE_WIDTH = 768
 const PHONE_MARGIN = 16
 const WELCOME_LEFT = 222
+// Figma's phone frame is 844px tall, where the stage sits at 0.8595, so the phone text sizes below are Figma's divided by that.
 const INTRO = 'Visual experiments and things I make outside client work.'
 
 const getScale = () => Math.min(1.15, window.innerHeight / STAGE_HEIGHT)
@@ -49,7 +50,7 @@ function VerticalLabel({ top, height, children }) {
   return (
     <Item left={1575} top={top} width={30} height={height}>
       <div className="flex size-full items-center justify-center">
-        <p className="-rotate-90 whitespace-nowrap text-[25.304px] leading-[1.2] text-ink">{children}</p>
+        <p className="-rotate-90 whitespace-nowrap text-[25.304px] leading-[1.2] text-ink max-md:text-[19.78px]">{children}</p>
       </div>
     </Item>
   )
@@ -208,11 +209,11 @@ function Atelier() {
       <p ref={swipeHint} className="pointer-events-none absolute inset-x-0 bottom-8 z-10 text-center text-[14px] text-muted transition-opacity duration-200 md:hidden">Swipe to explore</p>
       <div className="absolute left-0 top-0 origin-top-left" style={{ height: STAGE_HEIGHT, transform: `scale(${scale})` }}>
         <Item left={222} top={453} width={200} height={61}>
-          <p className="whitespace-nowrap text-[48px] italic leading-[1.28] tracking-[-0.006em] text-ink">Welcome</p>
+          <p className="whitespace-nowrap text-[48px] italic leading-[61.44px] tracking-[-0.006em] text-ink max-md:text-right max-md:text-[37.23px] max-md:not-italic">Welcome</p>
         </Item>
         <Picture src="brand-os" alt="Brand OS landing page" left={490} top={327} width={238} height={347} />
         <Item left={807} top={440} width={386} height={102}>
-          <p className="text-[28px] leading-[1.2] tracking-[-0.006em] text-ink">{INTRO}</p>
+          <p className="text-[28px] leading-[33.6px] tracking-[-0.006em] text-ink max-md:text-[23.27px]">{INTRO}</p>
         </Item>
         <Picture src="shoes" alt="Black leather slip-on shoes" left={1203} top={405} width={254} height={191} />
         <VerticalLabel top={256.2} height={46}>008</VerticalLabel>

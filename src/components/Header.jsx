@@ -8,7 +8,9 @@ import ThemeToggle from './ThemeToggle.jsx'
 const link = 'leading-[1.4] transition-opacity duration-200 hover:opacity-60'
 const reveal = 'block transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
 const menuRow = 'block overflow-hidden text-[40px] leading-[1.25] tracking-[-0.02em]'
-const footerCell = 'flex h-18 items-center justify-center text-[16px]'
+// The home indicator's space sits inside each cell, so the light one fills to the screen edge.
+const footerCell = 'flex h-[calc(4.5rem+env(safe-area-inset-bottom))] items-center justify-center gap-1 pb-[env(safe-area-inset-bottom)] text-[16px]'
+const menuNav = [{ label: 'Home', to: '/' }, ...nav]
 const MENU_LINK_STAGGER = 40
 const MENU_LINK_DELAY = 80
 const MENU_BREAKPOINT = '(min-width: 768px)'
@@ -45,6 +47,14 @@ function MenuIcon({ open }) {
       <span className={`${line} ${open ? 'rotate-45' : '-translate-y-0.75'}`} />
       <span className={`${line} ${open ? '-rotate-45' : 'translate-y-0.75'}`} />
     </>
+  )
+}
+
+function CoffeeIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="#dad8d7" aria-hidden="true">
+      <path d="M5.833 18.333h8.334a.833.833 0 0 0 .825-.715l1.564-10.951h.944V5h-1.152l-1.436-2.873a.833.833 0 0 0-.745-.46H5.833a.833.833 0 0 0-.745.46L3.652 5H2.5v1.667h.944l1.564 10.951c.059.41.411.715.825.715Zm8.682-9.166h-9.03l-.357-2.5h9.744l-.357 2.5Zm-7.96 7.5-.357-2.5h7.603l-.358 2.5H6.556ZM6.348 3.333h7.304L14.485 5h-8.97l.833-1.667Z" />
+    </svg>
   )
 }
 
@@ -165,18 +175,18 @@ function Header() {
         className={`fixed inset-0 z-40 flex flex-col bg-void text-white transition-[clip-path,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden ${open ? 'visible [clip-path:inset(0)]' : 'invisible [clip-path:inset(0_0_100%_0)]'}`}
       >
         <nav aria-label="Mobile" className="flex flex-1 flex-col justify-center px-page font-sans">
-          {nav.map((item, index) => (
-            <NavLink key={item.to} to={item.to} onClick={() => setMenu(false)} className={({ isActive }) => `${menuRow} ${menuLinkTone(isActive)}`}>
+          {menuNav.map((item, index) => (
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} onClick={() => setMenu(false)} className={({ isActive }) => `${menuRow} ${menuLinkTone(isActive)}`}>
               <span {...rowMotion(index)}>{item.label}</span>
             </NavLink>
           ))}
-          <a href={site.mailto} onClick={goToContact} className={`${menuRow} ${menuLinkTone(false)}`}>
-            <span {...rowMotion(nav.length)}>Let’s Talk</span>
-          </a>
         </nav>
-        <div className="grid grid-cols-2 divide-x divide-white/15 border-t border-white/15 pb-[env(safe-area-inset-bottom)] font-sans">
-          <a href={site.mailto} className={footerCell}>Mail</a>
-          <a href={site.socials[0].href} target="_blank" rel="noreferrer" className={footerCell}>{site.socials[0].label}</a>
+        <div className="grid grid-cols-2 divide-x divide-white/15 border-t border-white/15 font-sans">
+          <a href={site.mailto} className={`${footerCell} bg-[#f1eee9] text-void`}>Send a Mail</a>
+          <a href={site.mailto} onClick={goToContact} className={footerCell}>
+            <CoffeeIcon />
+            Let’s Talk
+          </a>
         </div>
       </div>
     </>
